@@ -20,6 +20,10 @@
   color: var(--color-paper);
 }
 
+.site-footer__brand .brand__logo {
+  filter: brightness(0) invert(1);
+}
+
 .site-footer__nav {
   display: flex;
   flex-wrap: wrap;

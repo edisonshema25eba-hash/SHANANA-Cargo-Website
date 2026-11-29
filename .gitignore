@@ -3,6 +3,9 @@ Assets/*
 !Assets/flags/
 Assets/flags/*
 !Assets/flags/*.svg
+!Assets/orenta-wordmark-4k.png
+!Assets/orenta-mark-4k.png
+!Assets/orenta-icon.png
 !Assets/Delivery.jpg.jpeg
 !Assets/WhatsApp Image 2026-11-19 at 2.50.15 PM.jpeg
 !Assets/WhatsApp Image 2026-11-19 at 2.50.17 PM.jpeg
