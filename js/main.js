@@ -27,19 +27,8 @@ function initializeHeroSlideshow() {
   const indicators = Array.from(
     controls.querySelectorAll("[data-hero-slide-to]"),
   );
-  const previousButton = controls.querySelector("[data-hero-previous]");
-  const nextButton = controls.querySelector("[data-hero-next]");
-  const toggleButton = controls.querySelector("[data-hero-toggle]");
-  const toggleLabel = controls.querySelector("[data-hero-toggle-label]");
 
-  if (
-    slides.length < 2 ||
-    indicators.length !== slides.length ||
-    !previousButton ||
-    !nextButton ||
-    !toggleButton ||
-    !toggleLabel
-  ) {
+  if (slides.length < 2 || indicators.length !== slides.length) {
     return;
   }
 
@@ -49,7 +38,8 @@ function initializeHeroSlideshow() {
   let activeIndex = slides.findIndex((slide) =>
     slide.classList.contains("is-active"),
   );
-  let isPaused = motionPreference.matches;
+  let pointerWithinControls = false;
+  let keyboardFocusWithinControls = false;
   let timerId;
 
   if (activeIndex < 0) {
@@ -74,19 +64,14 @@ function initializeHeroSlideshow() {
   function resetTimer() {
     window.clearInterval(timerId);
 
-    if (!isPaused && !document.hidden) {
+    if (
+      !motionPreference.matches &&
+      !pointerWithinControls &&
+      !keyboardFocusWithinControls &&
+      !document.hidden
+    ) {
       timerId = window.setInterval(() => showSlide(activeIndex + 1), 6500);
     }
-  }
-
-  function setPaused(paused) {
-    isPaused = paused;
-    toggleButton.setAttribute(
-      "aria-label",
-      isPaused ? "Play slideshow" : "Pause slideshow",
-    );
-    toggleLabel.textContent = isPaused ? "Play" : "Pause";
-    resetTimer();
   }
 
   function navigateToSlide(index) {
@@ -94,32 +79,39 @@ function initializeHeroSlideshow() {
     resetTimer();
   }
 
-  previousButton.addEventListener("click", () => {
-    navigateToSlide(activeIndex - 1);
-  });
-  nextButton.addEventListener("click", () => {
-    navigateToSlide(activeIndex + 1);
-  });
-  toggleButton.addEventListener("click", () => {
-    setPaused(!isPaused);
-  });
-
   indicators.forEach((indicator, index) => {
     indicator.addEventListener("click", () => navigateToSlide(index));
+  });
+
+  controls.addEventListener("pointerenter", () => {
+    pointerWithinControls = true;
+    resetTimer();
+  });
+  controls.addEventListener("pointerleave", () => {
+    pointerWithinControls = false;
+    resetTimer();
+  });
+  controls.addEventListener("focusin", () => {
+    keyboardFocusWithinControls =
+      controls.querySelector(":focus-visible") !== null;
+    resetTimer();
+  });
+  controls.addEventListener("focusout", () => {
+    window.requestAnimationFrame(() => {
+      keyboardFocusWithinControls =
+        controls.querySelector(":focus-visible") !== null;
+      resetTimer();
+    });
   });
 
   document.addEventListener("visibilitychange", resetTimer);
 
   if (typeof motionPreference.addEventListener === "function") {
-    motionPreference.addEventListener("change", (event) => {
-      if (event.matches) {
-        setPaused(true);
-      }
-    });
+    motionPreference.addEventListener("change", resetTimer);
   }
 
   showSlide(activeIndex);
-  setPaused(isPaused);
+  resetTimer();
 }
 
 function initializeCoverageExplorer() {

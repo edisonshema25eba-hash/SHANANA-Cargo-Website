@@ -127,44 +127,9 @@
   align-items: center;
 }
 
-.hero__carousel-controls {
-  gap: 0.55rem;
-}
-
 .hero__slide-indicators {
   gap: 0.45rem;
   padding-inline: 0.25rem;
-}
-
-.hero__slide-button,
-.hero__slide-toggle {
-  display: inline-flex;
-  min-width: 2.35rem;
-  min-height: 2.35rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 999px;
-  background: rgb(9 25 37 / 48%);
-  color: var(--color-paper);
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
-}
-
-.hero__slide-button {
-  font-size: 1.1rem;
-}
-
-.hero__slide-toggle {
-  padding-inline: 0.85rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .hero__slide-indicator {
@@ -196,8 +161,6 @@
   background: #f4ba80;
 }
 
-.hero__slide-button:focus-visible,
-.hero__slide-toggle:focus-visible,
 .hero__slide-indicator:focus-visible {
   outline: 3px solid #f4ba80;
   outline-offset: 3px;
@@ -226,8 +189,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero__visual img,
-  .hero__slide-button,
-  .hero__slide-toggle,
   .hero__slide-indicator,
   .hero__text-link span {
     transition: none;
