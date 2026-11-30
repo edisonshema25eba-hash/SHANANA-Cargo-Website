@@ -78,6 +78,15 @@ python -m http.server 5500
 
 Then open <http://localhost:5500/>. VS Code Live Server is also suitable.
 
+## Share the development preview
+
+The `edison-work` branch is published automatically with GitHub Pages:
+
+<https://edisonshema25eba-hash.github.io/SHANANA-Cargo-Website/>
+
+After pushing changes to `edison-work`, wait for the **Deploy website to GitHub
+Pages** workflow to finish before sharing the updated preview.
+
 ## Project structure
 
 - `index.html` contains the document shell and the ordered component containers.
