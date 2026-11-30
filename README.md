@@ -216,9 +216,9 @@ The component loader automatically fetches every element with a
 
 ## Flag icon attribution
 
-The local country flag SVGs are provided by [FlagCDN](https://flagcdn.com/)
-and are based on vector files from Wikimedia Commons. FlagCDN requests a
-backlink to [Flagpedia](https://flagpedia.net/).
+The local country flag SVGs and country-picker flag images are provided by
+[FlagCDN](https://flagcdn.com/) and are based on vector files from Wikimedia
+Commons. FlagCDN requests a backlink to [Flagpedia](https://flagpedia.net/).
 
 The quote form's country names and ISO codes are adapted from
 [umpirsky/country-list](https://github.com/umpirsky/country-list) and provided

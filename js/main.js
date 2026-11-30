@@ -327,21 +327,25 @@ function initializeQuoteRequest() {
   const status = form.querySelector("[data-quote-status]");
   const whatsappLink = form.querySelector("[data-quote-whatsapp-link]");
   const submitButton = form.querySelector("[data-quote-submit]");
-  const originCountrySelect = form.elements.namedItem("originCountryCode");
-  const destinationCountrySelect = form.elements.namedItem("destinationCountryCode");
+  const originCountryPicker = form.querySelector(
+    '[aria-controls="origin-country-options"]',
+  );
+  const destinationCountryPicker = form.querySelector(
+    '[aria-controls="destination-country-options"]',
+  );
 
   if (
     !status ||
     !whatsappLink ||
     !submitButton ||
-    !(originCountrySelect instanceof HTMLSelectElement) ||
-    !(destinationCountrySelect instanceof HTMLSelectElement)
+    !(originCountryPicker instanceof HTMLInputElement) ||
+    !(destinationCountryPicker instanceof HTMLInputElement)
   ) {
     throw new Error("The quote form is missing required elements.");
   }
 
-  populateCountryOptions(originCountrySelect);
-  populateCountryOptions(destinationCountrySelect);
+  initializeCountryPicker(originCountryPicker);
+  initializeCountryPicker(destinationCountryPicker);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -360,9 +364,10 @@ function initializeQuoteRequest() {
       )
         .trim()
         .toUpperCase(),
-      originCountryName: originCountrySelect.selectedOptions[0].textContent,
-      destinationCountryName:
-        destinationCountrySelect.selectedOptions[0].textContent,
+      originCountryName: String(formData.get("originCountryName") || ""),
+      destinationCountryName: String(
+        formData.get("destinationCountryName") || "",
+      ),
       origin: String(formData.get("origin") || "").trim(),
       destination: String(formData.get("destination") || "").trim(),
       cargo: String(formData.get("cargo") || "").trim(),
@@ -413,17 +418,167 @@ function initializeQuoteRequest() {
   });
 }
 
-function populateCountryOptions(select) {
-  const options = [...COUNTRIES]
-    .sort(([, leftName], [, rightName]) => leftName.localeCompare(rightName, "en"))
-    .map(([code, name]) => {
-      const option = document.createElement("option");
-      option.value = code;
-      option.textContent = name;
-      return option;
-    });
+function initializeCountryPicker(input) {
+  const picker = input.closest("[data-country-picker]");
+  const codeInput = picker?.querySelector("[data-country-code]");
+  const options = picker?.querySelector("[data-country-options]");
+  const emptyMessage = picker?.querySelector("[data-country-empty]");
 
-  select.append(...options);
+  if (
+    !picker ||
+    !(codeInput instanceof HTMLInputElement) ||
+    !options ||
+    !emptyMessage
+  ) {
+    throw new Error("A country picker is missing required elements.");
+  }
+
+  const sortedCountries = [...COUNTRIES].sort(([, leftName], [, rightName]) =>
+    leftName.localeCompare(rightName, "en"),
+  );
+  const countriesByCode = new Map(sortedCountries);
+  const featuredCountries = ["CN", "IN", "AE", "CD", "RW", "UG"]
+    .map((code) => [code, countriesByCode.get(code)])
+    .filter(([, name]) => name);
+  let matches = [];
+  let activeIndex = -1;
+
+  function closeOptions() {
+    options.hidden = true;
+    emptyMessage.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+  }
+
+  function selectCountry(country) {
+    input.value = country[1];
+    codeInput.value = country[0];
+    input.setCustomValidity("");
+    closeOptions();
+  }
+
+  function setActiveOption(index) {
+    if (matches.length === 0) {
+      return;
+    }
+
+    activeIndex = Math.max(0, Math.min(index, matches.length - 1));
+    const optionElements = options.querySelectorAll("[role='option']");
+
+    optionElements.forEach((option, optionIndex) => {
+      const isActive = optionIndex === activeIndex;
+      option.setAttribute("aria-selected", String(isActive));
+
+      if (isActive) {
+        input.setAttribute("aria-activedescendant", option.id);
+        option.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function renderOptions(query = "") {
+    const normalizedQuery = normalizeCountrySearch(query);
+    matches = normalizedQuery
+      ? sortedCountries.filter(([, name]) =>
+          normalizeCountrySearch(name).includes(normalizedQuery),
+        ).slice(0, 8)
+      : featuredCountries;
+    options.replaceChildren();
+    activeIndex = -1;
+
+    if (matches.length === 0) {
+      options.hidden = true;
+      emptyMessage.hidden = false;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+
+    emptyMessage.hidden = true;
+
+    for (const country of matches) {
+      const option = document.createElement("button");
+      option.className = "country-picker__option";
+      option.type = "button";
+      option.id = `${options.id}-${country[0]}`;
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+
+      const flag = document.createElement("img");
+      flag.className = "country-picker__flag";
+      flag.src = `https://flagcdn.com/w40/${country[0].toLowerCase()}.png`;
+      flag.alt = "";
+      flag.width = 40;
+      flag.height = 27;
+      flag.loading = "lazy";
+      flag.decoding = "async";
+      flag.addEventListener(
+        "error",
+        () => {
+          const fallback = document.createElement("span");
+          fallback.className = "country-picker__flag-fallback";
+          fallback.setAttribute("aria-hidden", "true");
+          fallback.textContent = "🌐";
+          flag.replaceWith(fallback);
+        },
+        { once: true },
+      );
+
+      const name = document.createElement("span");
+      name.textContent = country[1];
+      option.append(flag, name);
+      option.addEventListener("pointerdown", (event) => event.preventDefault());
+      option.addEventListener("click", () => selectCountry(country));
+      options.append(option);
+    }
+
+    options.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  input.addEventListener("focus", () => renderOptions(input.value));
+  input.addEventListener("input", () => {
+    codeInput.value = "";
+    input.setCustomValidity("Choose a country from the suggestions.");
+    renderOptions(input.value);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (options.hidden) {
+        renderOptions(input.value);
+      }
+      setActiveOption(activeIndex + 1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (options.hidden) {
+        renderOptions(input.value);
+      }
+      setActiveOption(activeIndex < 0 ? matches.length - 1 : activeIndex - 1);
+    } else if (event.key === "Enter" && !options.hidden && activeIndex >= 0) {
+      event.preventDefault();
+      selectCountry(matches[activeIndex]);
+    } else if (event.key === "Escape") {
+      closeOptions();
+    }
+  });
+  input.addEventListener("blur", () => {
+    window.setTimeout(closeOptions, 100);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!picker.contains(event.target)) {
+      closeOptions();
+    }
+  });
+}
+
+function normalizeCountrySearch(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("en")
+    .trim();
 }
 
 function buildQuoteWhatsAppUrl(request, trackingCode) {

@@ -102,20 +102,76 @@
               <option>Just planning</option>
             </select>
           </label>
-          <label class="quote-form__field">
-            <span>Origin country</span>
-            <select name="originCountryCode" required>
-              <option value="">Choose origin country</option>
-            </select>
-            <small>Choose the country name; we’ll handle the country code.</small>
-          </label>
-          <label class="quote-form__field">
-            <span>Destination country</span>
-            <select name="destinationCountryCode" required>
-              <option value="">Choose destination country</option>
-            </select>
-            <small>Choose the country name; we’ll handle the country code.</small>
-          </label>
+          <div class="quote-form__field">
+            <label id="origin-country-label" for="origin-country-search">Origin country</label>
+            <div class="country-picker" data-country-picker>
+              <input
+                id="origin-country-search"
+                name="originCountryName"
+                type="search"
+                autocomplete="off"
+                placeholder="Search countries"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="origin-country-options"
+                aria-describedby="origin-country-help"
+                required
+                data-country-search
+              >
+              <input type="hidden" name="originCountryCode" data-country-code>
+              <div
+                class="country-picker__options"
+                id="origin-country-options"
+                role="listbox"
+                aria-labelledby="origin-country-label"
+                hidden
+                data-country-options
+              ></div>
+              <p class="country-picker__empty" role="status" hidden data-country-empty>
+                No matching countries. Try another search.
+              </p>
+            </div>
+            <small id="origin-country-help">
+              Type a country name or choose a common route.
+            </small>
+          </div>
+          <div class="quote-form__field">
+            <label id="destination-country-label" for="destination-country-search">
+              Destination country
+            </label>
+            <div class="country-picker" data-country-picker>
+              <input
+                id="destination-country-search"
+                name="destinationCountryName"
+                type="search"
+                autocomplete="off"
+                placeholder="Search countries"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="destination-country-options"
+                aria-describedby="destination-country-help"
+                required
+                data-country-search
+              >
+              <input type="hidden" name="destinationCountryCode" data-country-code>
+              <div
+                class="country-picker__options"
+                id="destination-country-options"
+                role="listbox"
+                aria-labelledby="destination-country-label"
+                hidden
+                data-country-options
+              ></div>
+              <p class="country-picker__empty" role="status" hidden data-country-empty>
+                No matching countries. Try another search.
+              </p>
+            </div>
+            <small id="destination-country-help">
+              Type a country name or choose a common route.
+            </small>
+          </div>
           <label class="quote-form__field">
             <span>Origin location</span>
             <input
