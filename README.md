@@ -91,6 +91,8 @@ Pages** workflow to finish before sharing the updated preview.
 
 - `index.html` contains the document shell and the ordered component containers.
 - `components/` contains the independent HTML sections.
+- `components/partner.html` lists confirmed freight locations, flags and
+  worldwide air-freight availability.
 - `css/style.css` defines shared styles and imports each section stylesheet.
 - `css/` contains the styles for individual components.
 - `js/components.js` fetches the component HTML and starts the page after all
