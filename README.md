@@ -220,6 +220,10 @@ The local country flag SVGs are provided by [FlagCDN](https://flagcdn.com/)
 and are based on vector files from Wikimedia Commons. FlagCDN requests a
 backlink to [Flagpedia](https://flagpedia.net/).
 
+The quote form's country names and ISO codes are adapted from
+[umpirsky/country-list](https://github.com/umpirsky/country-list) and provided
+under its MIT license in `licenses/umpirsky-country-list-MIT.txt`.
+
 ## Repository workflow
 
 This project is part of the collaborative SHANANA Cargo Website repository.

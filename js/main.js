@@ -3,6 +3,7 @@ import {
   hasSupabaseConfig,
   invokeSupabaseFunction,
 } from "./supabase.js";
+import { COUNTRIES } from "./countries.js";
 
 export function initializeHomepage() {
   initializeNavigation();
@@ -326,10 +327,21 @@ function initializeQuoteRequest() {
   const status = form.querySelector("[data-quote-status]");
   const whatsappLink = form.querySelector("[data-quote-whatsapp-link]");
   const submitButton = form.querySelector("[data-quote-submit]");
+  const originCountrySelect = form.elements.namedItem("originCountryCode");
+  const destinationCountrySelect = form.elements.namedItem("destinationCountryCode");
 
-  if (!status || !whatsappLink || !submitButton) {
-    throw new Error("The quote form is missing its request status elements.");
+  if (
+    !status ||
+    !whatsappLink ||
+    !submitButton ||
+    !(originCountrySelect instanceof HTMLSelectElement) ||
+    !(destinationCountrySelect instanceof HTMLSelectElement)
+  ) {
+    throw new Error("The quote form is missing required elements.");
   }
+
+  populateCountryOptions(originCountrySelect);
+  populateCountryOptions(destinationCountrySelect);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -348,6 +360,9 @@ function initializeQuoteRequest() {
       )
         .trim()
         .toUpperCase(),
+      originCountryName: originCountrySelect.selectedOptions[0].textContent,
+      destinationCountryName:
+        destinationCountrySelect.selectedOptions[0].textContent,
       origin: String(formData.get("origin") || "").trim(),
       destination: String(formData.get("destination") || "").trim(),
       cargo: String(formData.get("cargo") || "").trim(),
@@ -398,6 +413,19 @@ function initializeQuoteRequest() {
   });
 }
 
+function populateCountryOptions(select) {
+  const options = [...COUNTRIES]
+    .sort(([, leftName], [, rightName]) => leftName.localeCompare(rightName, "en"))
+    .map(([code, name]) => {
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = name;
+      return option;
+    });
+
+  select.append(...options);
+}
+
 function buildQuoteWhatsAppUrl(request, trackingCode) {
   const message = [
     "Hello ORENTA, I would like to request a shipment quote.",
@@ -405,8 +433,8 @@ function buildQuoteWhatsAppUrl(request, trackingCode) {
     `Name: ${request.name}`,
     `Phone: ${request.phone}`,
     `Service: ${request.service}`,
-    `Origin: ${request.origin} (${request.originCountryCode})`,
-    `Destination: ${request.destination} (${request.destinationCountryCode})`,
+    `Origin: ${request.origin}, ${request.originCountryName}`,
+    `Destination: ${request.destination}, ${request.destinationCountryName}`,
     `Cargo details: ${request.cargo}`,
   ];
 

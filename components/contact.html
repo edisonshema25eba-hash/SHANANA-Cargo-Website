@@ -103,44 +103,40 @@
             </select>
           </label>
           <label class="quote-form__field">
-            <span>Origin country code (ISO 2-letter)</span>
-            <input
-              name="originCountryCode"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              autocapitalize="characters"
-              minlength="2"
-              maxlength="2"
-              pattern="[A-Za-z]{2}"
-              placeholder="e.g. CN"
-              title="Enter the 2-letter ISO country code, such as CN."
-              required
-            >
+            <span>Origin country</span>
+            <select name="originCountryCode" required>
+              <option value="">Choose origin country</option>
+            </select>
+            <small>Choose the country name; we’ll handle the country code.</small>
           </label>
           <label class="quote-form__field">
-            <span>Destination country code (ISO 2-letter)</span>
-            <input
-              name="destinationCountryCode"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              autocapitalize="characters"
-              minlength="2"
-              maxlength="2"
-              pattern="[A-Za-z]{2}"
-              placeholder="e.g. RW"
-              title="Enter the 2-letter ISO country code, such as RW."
-              required
-            >
+            <span>Destination country</span>
+            <select name="destinationCountryCode" required>
+              <option value="">Choose destination country</option>
+            </select>
+            <small>Choose the country name; we’ll handle the country code.</small>
           </label>
           <label class="quote-form__field">
             <span>Origin location</span>
-            <input name="origin" type="text" autocomplete="country-name" maxlength="120" required>
+            <input
+              name="origin"
+              type="text"
+              autocomplete="address-level2"
+              maxlength="120"
+              placeholder="City, port, or town"
+              required
+            >
           </label>
           <label class="quote-form__field">
             <span>Destination location</span>
-            <input name="destination" type="text" autocomplete="country-name" maxlength="120" required>
+            <input
+              name="destination"
+              type="text"
+              autocomplete="address-level2"
+              maxlength="120"
+              placeholder="City, port, or town"
+              required
+            >
           </label>
           <label class="quote-form__field quote-form__field--full">
             <span>Cargo details</span>
