@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://xzzonoiiduttjwhyfafg.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iRKzOa1znrXqaY_96JjfoA_bMzM9uug";
+export const SUPABASE_URL = "https://xzzonoiiduttjwhyfafg.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iRKzOa1znrXqaY_96JjfoA_bMzM9uug";
 
 export function hasSupabaseConfig() {
   return Boolean(SUPABASE_URL.trim() && SUPABASE_PUBLISHABLE_KEY.trim());

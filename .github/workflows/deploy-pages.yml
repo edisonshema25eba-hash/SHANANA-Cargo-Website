@@ -31,7 +31,7 @@ jobs:
       - name: Prepare website files
         run: |
           mkdir _site
-          cp -R Assets components css js index.html _site/
+          cp -R Assets components css js index.html admin.html _site/
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:

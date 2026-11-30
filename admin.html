@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>ORENTA | Shipment desk</title>
+    <link rel="icon" type="image/png" href="Assets/orenta-icon.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script type="module" src="js/admin.js"></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-header">
+      <a class="admin-brand" href="index.html" aria-label="ORENTA home">
+        <img src="Assets/orenta-icon.png" alt="">
+        <span>
+          <strong>ORENTA</strong>
+          <small>SHIPMENT DESK</small>
+        </span>
+      </a>
+      <div class="admin-header__session" data-session-controls hidden>
+        <span>Private staff workspace</span>
+        <button class="button button--small admin-button--quiet" type="button" data-sign-out>
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section class="admin-login" data-login-panel aria-labelledby="login-title">
+        <p class="eyebrow">Staff access</p>
+        <h1 id="login-title">Welcome to the shipment desk</h1>
+        <p class="admin-intro">
+          Sign in with your authorized ORENTA account to view and update shipments.
+        </p>
+        <form class="admin-login__form" data-login-form>
+          <label class="admin-field">
+            <span>Email address</span>
+            <input
+              type="email"
+              name="email"
+              autocomplete="username"
+              required
+            >
+          </label>
+          <label class="admin-field">
+            <span>Password</span>
+            <input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            >
+          </label>
+          <button class="button" type="submit" data-login-submit>Sign in</button>
+          <p class="admin-message" data-login-message role="status" hidden></p>
+        </form>
+        <p class="admin-login__help">
+          Need access? Ask your administrator to set up your staff account.
+        </p>
+      </section>
+
+      <section class="admin-dashboard" data-dashboard-panel hidden aria-labelledby="dashboard-title">
+        <div class="admin-dashboard__heading">
+          <div>
+            <p class="eyebrow">Private staff workspace</p>
+            <h1 id="dashboard-title">Your shipments</h1>
+            <p class="admin-intro">
+              Find a shipment to review its details, update its progress, and add a customer-visible note.
+            </p>
+          </div>
+          <a class="admin-public-link" href="index.html">View public website</a>
+        </div>
+
+        <div class="admin-dashboard__layout">
+          <section class="admin-list-panel" aria-label="Shipment list">
+            <div class="admin-list-panel__heading">
+              <div>
+                <h2>Recent shipments</h2>
+                <p data-list-count aria-live="polite">Loading shipments…</p>
+              </div>
+              <label class="admin-search">
+                <span class="sr-only">Search shipments</span>
+                <input
+                  type="search"
+                  placeholder="Search name, route or reference"
+                  data-shipment-search
+                >
+              </label>
+            </div>
+            <div class="admin-message admin-message--panel" data-list-message role="status" hidden></div>
+            <div class="admin-shipment-list" data-shipment-list></div>
+            <button class="button button--small admin-load-more" type="button" data-load-more hidden>
+              Load more shipments
+            </button>
+          </section>
+
+          <section class="admin-details-panel" aria-label="Selected shipment">
+            <div class="admin-empty-state" data-empty-selection>
+              <span class="admin-empty-state__icon" aria-hidden="true">↗</span>
+              <h2>Select a shipment</h2>
+              <p>Shipment and customer details will appear here.</p>
+            </div>
+
+            <div class="admin-shipment-details" data-shipment-details hidden>
+              <div class="admin-details-heading">
+                <div>
+                  <p class="eyebrow">Shipment details</p>
+                  <h2 data-detail-customer></h2>
+                  <p class="admin-tracking-code" data-detail-code></p>
+                </div>
+                <span class="admin-status" data-detail-status></span>
+              </div>
+
+              <dl class="admin-facts" data-shipment-facts></dl>
+
+              <div class="admin-cargo" data-cargo-block>
+                <h3>Cargo details</h3>
+                <p data-detail-cargo></p>
+              </div>
+
+              <div class="admin-timeline">
+                <h3>Shipment updates</h3>
+                <ol data-event-list></ol>
+              </div>
+
+              <form class="admin-update-form" data-update-form>
+                <div class="admin-update-form__heading">
+                  <h3>Update this shipment</h3>
+                  <p>Saved updates appear on the customer's tracking page.</p>
+                </div>
+                <label class="admin-field">
+                  <span>Status</span>
+                  <select name="status" required data-update-status>
+                    <option>Request received</option>
+                    <option>Preparing shipment</option>
+                    <option>In transit</option>
+                    <option>Arrived at destination</option>
+                    <option>Out for delivery</option>
+                    <option>Delivered</option>
+                    <option>On hold</option>
+                  </select>
+                </label>
+                <label class="admin-field">
+                  <span>Current location or milestone</span>
+                  <input
+                    type="text"
+                    name="location"
+                    maxlength="120"
+                    placeholder="For example, Kigali warehouse"
+                    required
+                    data-update-location
+                  >
+                </label>
+                <label class="admin-field">
+                  <span>Estimated delivery date</span>
+                  <input type="date" name="estimatedDelivery" data-update-estimate>
+                  <small>Leave unchanged if you do not need to update the estimate.</small>
+                </label>
+                <label class="admin-field">
+                  <span>Update note <small>(optional)</small></span>
+                  <textarea
+                    name="description"
+                    maxlength="500"
+                    rows="3"
+                    placeholder="A short message about this shipment"
+                    data-update-description
+                  ></textarea>
+                  <small>This note is visible to anyone with the tracking code. Do not include private details.</small>
+                </label>
+                <button class="button" type="submit" data-update-submit>Save shipment update</button>
+                <p class="admin-message" data-update-message role="status" hidden></p>
+              </form>
+            </div>
+          </section>
+        </div>
+        <p class="admin-footer-note">
+          Updates are entered by staff; this is not live GPS tracking.
+          <a href="mailto:orenta09@gmail.com">Contact ORENTA support</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

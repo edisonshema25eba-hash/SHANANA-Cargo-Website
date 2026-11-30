@@ -45,7 +45,8 @@ The cargo tracking card looks up shipment records through a Supabase Edge
 Function. Customer and cargo details stay in a private database table; the
 lookup function returns only the tracking status, route, dates and event
 timeline. This is status tracking, not live GPS tracking. ORENTA staff update
-shipment milestones in the Supabase dashboard.
+shipment milestones through the private staff dashboard at
+`/SHANANA-Cargo-Website/admin.html`.
 
 When a customer submits the quote form, the server creates a reference in the
 format `ORIGDEST-RANDOM`, where `ORIG` and `DEST` are the two-letter ISO country
@@ -72,12 +73,13 @@ Supabase account; never share its service-role key in chat or commit it to Git.
    supabase link --project-ref YOUR_PROJECT_REF
    ```
 
-2. Push the database migration and deploy the two server functions:
+2. Push the database migrations and deploy the server functions:
 
    ```powershell
    supabase db push
    supabase functions deploy create-shipment-request
    supabase functions deploy track-shipment
+   supabase functions deploy manage-shipments
    ```
 
 3. Configure the allowed website origins for the functions. Include the
@@ -93,10 +95,33 @@ Supabase account; never share its service-role key in chat or commit it to Git.
    row-level security denies direct table access. The service-role key must
    remain server-side in Supabase and must never be copied into this repository.
 
-5. Add shipment milestones in the Supabase Table Editor. Update the status,
-   optional estimated delivery date, and `events` array (oldest event first).
-   The database automatically refreshes `updated_at`. Keep customer details
-   out of events because those events are returned to tracking-code holders.
+5. Configure staff access in Supabase:
+
+   - In **Authentication → Users**, create an account for each staff member.
+     Verify the email address, use a strong password, and share the password
+     with the staff member securely.
+   - Disable public sign-ups in **Authentication → Settings** so staff accounts
+     can only be created by an administrator.
+   - Set the comma-separated email allowlist as an Edge Function secret:
+
+     ```powershell
+     supabase secrets set "ADMIN_EMAILS=manager@example.com"
+     ```
+
+     Only verified accounts on this list can access shipment records. Never
+     put this allowlist or a password in frontend code.
+
+6. Publish the site from the `edison-work` branch. Staff can open
+   `https://edisonshema25eba-hash.github.io/SHANANA-Cargo-Website/admin.html`,
+   sign in, search shipments, and save status, location, delivery-date, and
+   timeline-note updates. Notes are shown to customers who have the tracking
+   code, so do not include private details.
+
+The staff dashboard reads the real private `shipments` table through the
+authenticated `manage-shipments` Edge Function. Updates are validated on the
+server and appended atomically to the event timeline; the browser never gets
+the service-role key or direct table access. The Supabase Table Editor remains
+available as a technical fallback.
 
 The Edge Functions validate submitted values, generate unique references with
 secure random bytes, and access the shipment table with the server-only
