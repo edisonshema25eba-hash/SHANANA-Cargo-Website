@@ -60,37 +60,21 @@
   margin-top: 0;
 }
 
-.site-footer__phone {
-  display: inline-block;
+.site-footer__contact-links {
+  display: flex;
+  gap: 0.65rem;
   margin-top: 1.15rem;
+}
+
+.site-footer .contact-icon-link {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-color: rgb(255 255 255 / 24%);
   color: #ffb36e;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-decoration: none;
 }
 
-.site-footer__phone:hover {
-  color: var(--color-paper);
-}
-
-.site-footer__phone-label {
-  display: block;
-  margin-top: 0.2rem;
-  color: rgb(255 255 255 / 58%);
-  font-size: 0.78rem;
-}
-
-.site-footer__email {
-  display: inline-block;
-  margin-top: 0.6rem;
-  color: #ffb36e;
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.site-footer__email:hover {
-  color: var(--color-paper);
+.site-footer .contact-icon-link--whatsapp {
+  color: #82dfa6;
 }
 
 .site-footer__location,

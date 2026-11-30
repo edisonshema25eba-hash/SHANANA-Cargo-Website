@@ -41,14 +41,14 @@ locations or specific origin-to-destination pairings are assumed.
 
 ## Contact and quote requests
 
-The quote form prepares a shipment enquiry and opens WhatsApp for
-`+250 787 051 227`. Visitors review the prefilled message and send it from
-WhatsApp. The static website does not store submissions or send them
-automatically.
+The quote form prepares a shipment enquiry and opens WhatsApp for ORENTA.
+Visitors review the prefilled message and send it from WhatsApp. The static
+website does not store submissions or send them automatically.
 
 Published contact details:
 
-- Phone and WhatsApp: `+250 787 051 227`
+- Phone and WhatsApp links connect to ORENTA's contact number; only icons are
+  displayed on the site.
 - Email: `orenta09@gmail.com`
 - Location: Kigali, Rwanda
 - Delivery availability: 24/7
