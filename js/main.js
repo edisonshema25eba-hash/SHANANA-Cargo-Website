@@ -14,16 +14,105 @@ export function initializeHomepage() {
 }
 
 function initializeCoverageExplorer() {
-  const modeButtons = Array.from(
-    document.querySelectorAll("[data-coverage-mode]"),
-  );
-  const panels = Array.from(
-    document.querySelectorAll("[data-coverage-panel]"),
-  );
+  const routeCard = document.querySelector("[data-route-card]");
+
+  if (!routeCard) {
+    return;
+  }
+
+  const modeButtons = Array.from(routeCard.querySelectorAll("[data-coverage-mode]"));
+  const panels = Array.from(routeCard.querySelectorAll("[data-coverage-panel]"));
+  const routeSummary = routeCard.querySelector("[data-route-summary]");
+  const routeMotion = routeCard.querySelector("[data-route-motion]");
+  const originName = routeCard.querySelector('[data-route-name="origin"]');
+  const destinationName = routeCard.querySelector('[data-route-name="destination"]');
+  const originFlag = routeCard.querySelector('[data-route-flag="origin"]');
+  const destinationFlag = routeCard.querySelector('[data-route-flag="destination"]');
+  const originGlobe = routeCard.querySelector('[data-route-globe="origin"]');
+  const destinationGlobe = routeCard.querySelector('[data-route-globe="destination"]');
+  const airRoute = {
+    origin: routeCard.querySelector('[data-air-location="origin"]').value,
+    destination: routeCard.querySelector('[data-air-location="destination"]').value,
+  };
+  const seaRoute = {
+    origin: { name: "China", flag: "cn" },
+    destination: { name: "Rwanda", flag: "rw" },
+  };
+  const flagByLocation = {
+    china: "cn",
+    india: "in",
+    dubai: "ae",
+    "united arab emirates": "ae",
+    uae: "ae",
+    rwanda: "rw",
+    kigali: "rw",
+    bukavu: "cd",
+    goma: "cd",
+    uganda: "ug",
+    drc: "cd",
+    "democratic republic of the congo": "cd",
+  };
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  let activeMode = "sea";
+
+  function updateEndpoint(nameElement, flagElement, globeElement, location, flag) {
+    const name = location.trim();
+    const displayedName = name || "Choose a location";
+    const flagCode = flag || flagByLocation[name.toLowerCase()];
+
+    nameElement.textContent = displayedName;
+    flagElement.hidden = !flagCode;
+    globeElement.hidden = Boolean(flagCode);
+
+    if (flagCode) {
+      flagElement.src = `Assets/flags/${flagCode}.svg`;
+    }
+  }
+
+  function updateRoute() {
+    const route = activeMode === "sea" ? seaRoute : airRoute;
+    const origin = activeMode === "sea" ? route.origin : null;
+    const destination = activeMode === "sea" ? route.destination : null;
+    const originLocation = origin ? origin.name : route.origin;
+    const destinationLocation = destination
+      ? destination.name
+      : route.destination;
+    const originFlagCode = origin ? origin.flag : null;
+    const destinationFlagCode = destination ? destination.flag : null;
+
+    updateEndpoint(
+      originName,
+      originFlag,
+      originGlobe,
+      originLocation,
+      originFlagCode,
+    );
+    updateEndpoint(
+      destinationName,
+      destinationFlag,
+      destinationGlobe,
+      destinationLocation,
+      destinationFlagCode,
+    );
+
+    routeCard.dataset.mode = activeMode;
+    routeSummary.textContent =
+      `${activeMode === "sea" ? "Sea" : "Air"} freight · ` +
+      `${originLocation.trim() || "Choose origin"} to ` +
+      `${destinationLocation.trim() || "choose destination"}`;
+
+    if (!prefersReducedMotion && routeMotion) {
+      routeMotion.setAttribute("dur", activeMode === "sea" ? "4.5s" : "2.4s");
+      routeMotion.endElement();
+      routeMotion.beginElement();
+    }
+  }
 
   for (const button of modeButtons) {
     button.addEventListener("click", () => {
-      const selectedMode = button.dataset.coverageMode;
+      activeMode = button.dataset.coverageMode;
 
       for (const modeButton of modeButtons) {
         modeButton.setAttribute(
@@ -33,8 +122,44 @@ function initializeCoverageExplorer() {
       }
 
       for (const panel of panels) {
-        panel.hidden = panel.dataset.coveragePanel !== selectedMode;
+        panel.hidden = panel.dataset.coveragePanel !== activeMode;
+      }
+
+      updateRoute();
+    });
+  }
+
+  for (const button of routeCard.querySelectorAll("[data-route-choice]")) {
+    button.addEventListener("click", () => {
+      const locationType = button.dataset.routeChoice;
+      const routeOptions = routeCard.querySelectorAll(
+        `[data-route-choice="${locationType}"]`,
+      );
+
+      seaRoute[locationType] = {
+        name: button.dataset.location,
+        flag: button.dataset.flag,
+      };
+
+      for (const option of routeOptions) {
+        option.setAttribute("aria-pressed", String(option === button));
+      }
+
+      if (activeMode === "sea") {
+        updateRoute();
       }
     });
   }
+
+  for (const input of routeCard.querySelectorAll("[data-air-location]")) {
+    input.addEventListener("input", () => {
+      airRoute[input.dataset.airLocation] = input.value;
+
+      if (activeMode === "air") {
+        updateRoute();
+      }
+    });
+  }
+
+  updateRoute();
 }

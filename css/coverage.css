@@ -57,7 +57,7 @@
 .route-card {
   position: relative;
   overflow: hidden;
-  padding: clamp(1.4rem, 3vw, 2.25rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 1.4rem;
   background:
@@ -72,7 +72,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.25rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .route-card__eyebrow {
@@ -97,8 +97,9 @@
 }
 
 .route-card__mode {
-  min-height: 2.5rem;
-  padding: 0.45rem 0.85rem;
+  min-width: 3.75rem;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.8rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -114,107 +115,247 @@
   color: #1b2b35;
 }
 
+.route-card[data-mode="air"] .route-card__mode[aria-pressed="true"] {
+  background: #83d6d1;
+}
+
 .route-card__mode:hover:not([aria-pressed="true"]) {
   color: var(--color-paper);
+}
+
+.route-card__visual {
+  display: grid;
+  min-height: 10.25rem;
+  align-items: center;
+  grid-template-columns: minmax(4rem, 0.75fr) minmax(0, 2.5fr) minmax(4rem, 0.75fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at center, rgb(255 255 255 / 6%), transparent 70%),
+    rgb(6 20 29 / 24%);
+}
+
+.route-card__endpoint {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.route-card__endpoint-label {
+  color: rgb(255 255 255 / 62%);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.route-card__flag {
+  display: grid;
+  width: 2.75rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 0.55rem;
+  background: rgb(255 255 255 / 10%);
+  color: #ffb36e;
+}
+
+.route-card__flag img {
+  width: 2.2rem;
+  height: 1.45rem;
+  border-radius: 0.18rem;
+  object-fit: cover;
+}
+
+.route-card__flag [hidden] {
+  display: none;
+}
+
+.route-card__endpoint strong {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.route-card__trajectory {
+  position: relative;
+  min-width: 0;
+  height: 7rem;
+}
+
+.route-card__trajectory svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.route-card__path-base,
+.route-card__path-flow {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.route-card__path-base {
+  stroke: rgb(255 255 255 / 20%);
+  stroke-width: 2;
+}
+
+.route-card__path-flow {
+  stroke: #ffb36e;
+  stroke-dasharray: 4 11;
+  stroke-width: 3;
+  animation: route-dash-flow 900ms linear infinite;
+}
+
+.route-card[data-mode="air"] .route-card__path-flow {
+  stroke: #83d6d1;
+}
+
+.route-card__path-node {
+  fill: #ffb36e;
+  stroke: #183143;
+  stroke-width: 4;
+}
+
+.route-card[data-mode="air"] .route-card__path-node {
+  fill: #83d6d1;
+}
+
+.route-card__courier {
+  fill: var(--color-paper);
+  stroke: #ff9a45;
+  stroke-width: 4;
+}
+
+.route-card[data-mode="air"] .route-card__courier {
+  stroke: #83d6d1;
+}
+
+.route-card__summary {
+  margin: 0.65rem 0 1rem;
+  color: #ffd1a7;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.route-card[data-mode="air"] .route-card__summary {
+  color: #a9eeea;
 }
 
 .route-card__panel[hidden] {
   display: none;
 }
 
-.route-card__journey {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 0.3fr) minmax(0, 1fr);
-  gap: 0.75rem;
+.route-card__panel:not([hidden]) {
+  animation: route-panel-in 360ms ease both;
 }
 
-.route-card__location {
-  min-height: 10.5rem;
-  padding: 1.1rem;
-  border: 1px solid rgb(255 255 255 / 13%);
-  border-radius: 0.9rem;
-  background: rgb(255 255 255 / 5%);
+.route-card__choice-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.route-card__label {
-  margin: 0 0 0.9rem;
-  color: rgb(255 255 255 / 66%);
-  font-size: 0.73rem;
+.route-card__choice-group + .route-card__choice-group {
+  margin-top: 1rem;
+}
+
+.route-card__choice-group legend {
+  margin-bottom: 0.5rem;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.route-card__places {
+.route-card__choices {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.route-card__places li {
-  padding: 0.35rem 0.65rem;
-  border: 1px solid rgb(255 255 255 / 16%);
+.route-card__choice {
+  display: inline-flex;
+  min-height: 2.55rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 19%);
   border-radius: 999px;
-  background: rgb(255 255 255 / 7%);
-  color: var(--color-paper);
+  background: rgb(255 255 255 / 6%);
+  color: rgb(255 255 255 / 82%);
+  cursor: pointer;
   font-size: 0.82rem;
   font-weight: 600;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 
-.route-card__connector {
-  display: flex;
-  align-items: center;
-  color: #ffb36e;
+.route-card__choice:hover {
+  transform: translateY(-1px);
+  border-color: rgb(255 179 110 / 76%);
 }
 
-.route-card__connector > span:first-child {
-  width: 100%;
-  border-top: 1px dashed rgb(255 179 110 / 76%);
+.route-card__choice[aria-pressed="true"] {
+  border-color: #ffb36e;
+  background: rgb(255 179 110 / 16%);
+  color: var(--color-paper);
 }
 
-.route-card__arrow {
-  margin-left: -0.35rem;
-  font-size: 1.2rem;
-}
-
-.route-card__note {
-  margin: 1.2rem 0 0;
-  color: rgb(255 255 255 / 72%);
-  font-size: 0.85rem;
-}
-
-.route-card__air {
-  display: flex;
-  min-height: 10.5rem;
-  align-items: center;
-  gap: 1.2rem;
-  padding: 1.5rem;
-  border: 1px solid rgb(255 255 255 / 13%);
-  border-radius: 0.9rem;
-  background: rgb(255 255 255 / 5%);
-}
-
-.route-card__air-icon {
-  display: grid;
-  width: 3rem;
-  height: 3rem;
+.route-card__choice img {
+  width: 1.4rem;
+  height: 0.95rem;
   flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: #1b2b35;
-  font-size: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.12rem;
+  background: var(--color-paper);
+  object-fit: cover;
+}
+
+.route-card__air-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.route-card__field {
+  display: grid;
+  gap: 0.45rem;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.76rem;
   font-weight: 700;
 }
 
-.route-card__air-copy {
-  max-width: 28rem;
-  margin: 0;
-  color: rgb(255 255 255 / 82%);
+.route-card__field input {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0.55rem;
+  background: rgb(255 255 255 / 7%);
+  color: var(--color-paper);
+  font: inherit;
+}
+
+.route-card__field input:focus {
+  border-color: #83d6d1;
+}
+
+.route-card__note {
+  margin: 0.9rem 0 0;
+  color: rgb(255 255 255 / 67%);
+  font-size: 0.78rem;
 }
 
 .route-card__contact {
@@ -222,12 +363,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1.5rem;
-  padding-top: 1.1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
   border-top: 1px solid rgb(255 255 255 / 16%);
   color: #ffbf87;
+  font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.route-card[data-mode="air"] .route-card__contact {
+  color: #a9eeea;
 }
 
 .route-card__contact:hover {
@@ -246,26 +392,51 @@
 
 @media (max-width: 560px) {
   .route-card__header {
-    flex-direction: column;
-  }
-
-  .route-card__journey {
-    grid-template-columns: 1fr;
-  }
-
-  .route-card__location {
-    min-height: auto;
-  }
-
-  .route-card__connector {
-    width: 1.5rem;
-    height: 1.5rem;
-    justify-self: center;
-    transform: rotate(90deg);
-  }
-
-  .route-card__air {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .route-card__visual {
+    min-height: 9.5rem;
+    grid-template-columns: minmax(3.25rem, 0.75fr) minmax(0, 2fr) minmax(3.25rem, 0.75fr);
+    gap: 0.2rem;
+    padding: 0.5rem;
+  }
+
+  .route-card__trajectory {
+    height: 5.5rem;
+  }
+
+  .route-card__endpoint strong {
+    font-size: 0.76rem;
+  }
+
+  .route-card__air-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes route-dash-flow {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+
+@keyframes route-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-card__path-flow,
+  .route-card__panel:not([hidden]) {
+    animation: none;
   }
 }

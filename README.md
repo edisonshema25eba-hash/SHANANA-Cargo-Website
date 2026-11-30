@@ -95,7 +95,9 @@ Pages** workflow to finish before sharing the updated preview.
 - `css/` contains the styles for individual components.
 - `js/components.js` fetches the component HTML and starts the page after all
   components load.
-- `js/main.js` initializes page-wide behavior.
+- `js/main.js` initializes page-wide behavior and the interactive sea/air route
+  preview. Sea route selections are illustrative; confirm exact origin and
+  destination pairings with ORENTA.
 - `js/navigation.js` handles the responsive navigation menu.
 - `Assets/` contains the existing project images and other assets.
 
