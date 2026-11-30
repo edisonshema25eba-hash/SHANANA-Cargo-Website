@@ -39,31 +39,23 @@ Confirmed destinations:
 The origin and destination lists are documented separately; no additional
 locations or specific origin-to-destination pairings are assumed.
 
-## Website information collection (proposed)
+## Contact and quote requests
 
-The agreed direction is to collect website submissions using custom HTML
-forms and vanilla JavaScript, send them to Google Apps Script, and record them
-in Google Sheets.
+The quote form prepares a shipment enquiry and opens WhatsApp for
+`+250 787 051 227`. Visitors review the prefilled message and send it from
+WhatsApp. The static website does not store submissions or send them
+automatically.
 
-Potential submission categories:
+Published contact details:
 
-- Requests for a quotation
-- General contact inquiries
-- Event registrations
+- Phone and WhatsApp: `+250 787 051 227`
+- Email: `orenta09@gmail.com`
+- Location: Kigali, Rwanda
+- Delivery availability: 24/7
+- Office visits: working days during office hours
 
-This integration has not been implemented. Shipment tracking is not part of
-this work. Automatic email confirmations are not assumed.
-
-## Details awaiting confirmation
-
-- Specific air freight origin and destination routes.
-- Whether particular sea freight origins pair with particular destinations.
-- Final form fields and any validation requirements for each submission
-  category.
-- Event details and registration requirements.
-- Contact and follow-up details for submissions.
-- Google Apps Script and Google Sheets implementation and deployment details.
-- Whether any email notifications or confirmations are required.
+The website is currently hosted on GitHub Pages as a preview. A branded domain
+has not yet been provided or configured.
 
 ## Run locally
 
@@ -93,13 +85,16 @@ Pages** workflow to finish before sharing the updated preview.
 - `components/` contains the independent HTML sections.
 - `components/partner.html` lists confirmed freight locations, flags and
   worldwide air-freight availability.
+- `components/contact.html` provides contact details and a WhatsApp quote
+  request form.
 - `css/style.css` defines shared styles and imports each section stylesheet.
-- `css/` contains the styles for individual components.
+- `css/` contains the styles for individual components, including
+  `css/contact.css`.
 - `js/components.js` fetches the component HTML and starts the page after all
   components load.
-- `js/main.js` initializes page-wide behavior and the interactive sea/air route
-  preview. Sea route selections are illustrative; confirm exact origin and
-  destination pairings with ORENTA.
+- `js/main.js` initializes page behavior, the WhatsApp quote form and the
+  interactive sea/air route preview. Sea route selections are illustrative;
+  confirm exact origin and destination pairings with ORENTA.
 - `js/navigation.js` handles the responsive navigation menu.
 - `Assets/` contains the existing project images and other assets.
 

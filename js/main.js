@@ -3,6 +3,7 @@ import { initializeNavigation } from "./navigation.js";
 export function initializeHomepage() {
   initializeNavigation();
   initializeHeroSlideshow();
+  initializeQuoteRequest();
   initializeCoverageExplorer();
   initializePartnerCardAnimations();
 
@@ -112,6 +113,39 @@ function initializeHeroSlideshow() {
 
   showSlide(activeIndex);
   resetTimer();
+}
+
+function initializeQuoteRequest() {
+  const form = document.querySelector("[data-quote-form]");
+
+  if (!form) {
+    return;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+    const message = [
+      "Hello ORENTA, I would like to request a shipment quote.",
+      "",
+      `Name: ${formData.get("name")}`,
+      `Phone: ${formData.get("customerPhone")}`,
+      `Service: ${formData.get("service")}`,
+      `Origin: ${formData.get("origin")}`,
+      `Destination: ${formData.get("destination")}`,
+      `Cargo details: ${formData.get("cargo")}`,
+    ];
+    const timing = formData.get("timing");
+
+    if (timing) {
+      message.push(`Timing: ${timing}`);
+    }
+
+    window.location.assign(
+      `https://wa.me/250787051227?text=${encodeURIComponent(message.join("\n"))}`,
+    );
+  });
 }
 
 function initializeCoverageExplorer() {
