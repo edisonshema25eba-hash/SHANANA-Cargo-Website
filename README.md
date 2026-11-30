@@ -88,10 +88,10 @@ Supabase account; never share its service-role key in chat or commit it to Git.
    ```
 
 4. In `js/supabase.js`, set `SUPABASE_URL` to the project URL and
-   `SUPABASE_ANON_KEY` to the project's legacy public anon JWT key. These
-   browser values are not service secrets; database row-level security denies
-   direct table access. The service-role key must remain server-side in
-   Supabase and must never be copied into this repository.
+   `SUPABASE_PUBLISHABLE_KEY` to the project's publishable key. The browser
+   sends it only as an `apikey` header. It is not a service secret; database
+   row-level security denies direct table access. The service-role key must
+   remain server-side in Supabase and must never be copied into this repository.
 
 5. Add shipment milestones in the Supabase Table Editor. Update the status,
    optional estimated delivery date, and `events` array (oldest event first).
@@ -103,6 +103,12 @@ secure random bytes, and access the shipment table with the server-only
 service-role key. Row-level security is enabled with no public table policies.
 Do not treat the route prefix as secret; the random suffix is what makes a
 reference difficult to guess.
+
+The two functions are public endpoints because customers do not sign in.
+They never expose the service-role key or direct table access; tracking returns
+only the limited public shipment fields. CORS restricts browser origins but is
+not authentication, so add the anti-abuse protection below before wide public
+use.
 
 The tracking form can be previewed before the backend is configured, but it
 will clearly report that online tracking is unavailable. The quote form keeps

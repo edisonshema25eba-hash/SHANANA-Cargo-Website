@@ -1,8 +1,8 @@
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://xzzonoiiduttjwhyfafg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iRKzOa1znrXqaY_96JjfoA_bMzM9uug";
 
 export function hasSupabaseConfig() {
-  return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
+  return Boolean(SUPABASE_URL.trim() && SUPABASE_PUBLISHABLE_KEY.trim());
 }
 
 export async function invokeSupabaseFunction(functionName, payload) {
@@ -17,8 +17,7 @@ export async function invokeSupabaseFunction(functionName, payload) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        apikey: SUPABASE_PUBLISHABLE_KEY,
       },
       body: JSON.stringify(payload),
     },
