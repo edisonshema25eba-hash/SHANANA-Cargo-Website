@@ -1,9 +1,23 @@
 <section class="hero" id="home" aria-labelledby="hero-title">
-  <div class="hero__visual">
+  <div class="hero__visual" data-hero-slideshow aria-hidden="true">
     <img
+      class="hero__slide is-active"
       src="Assets/Delivery.jpg.jpeg"
-      alt="Cargo ship and commercial aircraft at a port"
+      alt=""
       fetchpriority="high"
+      data-hero-slide
+    >
+    <img
+      class="hero__slide"
+      src="Assets/WhatsApp Image 2026-11-19 at 2.50.15 PM.jpeg"
+      alt=""
+      data-hero-slide
+    >
+    <img
+      class="hero__slide"
+      src="Assets/WhatsApp Image 2026-11-19 at 2.50.17 PM.jpeg"
+      alt=""
+      data-hero-slide
     >
   </div>
 
@@ -19,6 +33,57 @@
         <a class="button" href="#services">Explore our services</a>
         <a class="hero__text-link" href="#about">Get to know ORENTA <span aria-hidden="true">&rarr;</span></a>
       </div>
+    </div>
+  </div>
+
+  <div class="container hero__controls-container">
+    <div
+      class="hero__carousel-controls"
+      role="group"
+      aria-label="Hero background slideshow controls"
+      data-hero-controls
+    >
+      <button
+        class="hero__slide-button"
+        type="button"
+        aria-label="Previous background image"
+        data-hero-previous
+      >&larr;</button>
+      <div class="hero__slide-indicators">
+        <button
+          class="hero__slide-indicator"
+          type="button"
+          aria-label="Show slide 1"
+          aria-current="true"
+          data-hero-slide-to="0"
+        ></button>
+        <button
+          class="hero__slide-indicator"
+          type="button"
+          aria-label="Show slide 2"
+          aria-current="false"
+          data-hero-slide-to="1"
+        ></button>
+        <button
+          class="hero__slide-indicator"
+          type="button"
+          aria-label="Show slide 3"
+          aria-current="false"
+          data-hero-slide-to="2"
+        ></button>
+      </div>
+      <button
+        class="hero__slide-button"
+        type="button"
+        aria-label="Next background image"
+        data-hero-next
+      >&rarr;</button>
+      <button
+        class="hero__slide-toggle"
+        type="button"
+        aria-label="Pause slideshow"
+        data-hero-toggle
+      ><span data-hero-toggle-label>Pause</span></button>
     </div>
   </div>
 

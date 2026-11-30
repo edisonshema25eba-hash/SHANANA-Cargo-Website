@@ -2,6 +2,7 @@ import { initializeNavigation } from "./navigation.js";
 
 export function initializeHomepage() {
   initializeNavigation();
+  initializeHeroSlideshow();
   initializeCoverageExplorer();
   initializePartnerCardAnimations();
 
@@ -12,6 +13,113 @@ export function initializeHomepage() {
   }
 
   year.textContent = String(new Date().getFullYear());
+}
+
+function initializeHeroSlideshow() {
+  const slideshow = document.querySelector("[data-hero-slideshow]");
+  const controls = document.querySelector("[data-hero-controls]");
+
+  if (!slideshow || !controls) {
+    return;
+  }
+
+  const slides = Array.from(slideshow.querySelectorAll("[data-hero-slide]"));
+  const indicators = Array.from(
+    controls.querySelectorAll("[data-hero-slide-to]"),
+  );
+  const previousButton = controls.querySelector("[data-hero-previous]");
+  const nextButton = controls.querySelector("[data-hero-next]");
+  const toggleButton = controls.querySelector("[data-hero-toggle]");
+  const toggleLabel = controls.querySelector("[data-hero-toggle-label]");
+
+  if (
+    slides.length < 2 ||
+    indicators.length !== slides.length ||
+    !previousButton ||
+    !nextButton ||
+    !toggleButton ||
+    !toggleLabel
+  ) {
+    return;
+  }
+
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+  let activeIndex = slides.findIndex((slide) =>
+    slide.classList.contains("is-active"),
+  );
+  let isPaused = motionPreference.matches;
+  let timerId;
+
+  if (activeIndex < 0) {
+    activeIndex = 0;
+  }
+
+  function showSlide(index) {
+    activeIndex = (index + slides.length) % slides.length;
+
+    slides.forEach((slide, slideIndex) => {
+      slide.classList.toggle("is-active", slideIndex === activeIndex);
+    });
+
+    indicators.forEach((indicator, slideIndex) => {
+      indicator.setAttribute(
+        "aria-current",
+        String(slideIndex === activeIndex),
+      );
+    });
+  }
+
+  function resetTimer() {
+    window.clearInterval(timerId);
+
+    if (!isPaused && !document.hidden) {
+      timerId = window.setInterval(() => showSlide(activeIndex + 1), 6500);
+    }
+  }
+
+  function setPaused(paused) {
+    isPaused = paused;
+    toggleButton.setAttribute(
+      "aria-label",
+      isPaused ? "Play slideshow" : "Pause slideshow",
+    );
+    toggleLabel.textContent = isPaused ? "Play" : "Pause";
+    resetTimer();
+  }
+
+  function navigateToSlide(index) {
+    showSlide(index);
+    resetTimer();
+  }
+
+  previousButton.addEventListener("click", () => {
+    navigateToSlide(activeIndex - 1);
+  });
+  nextButton.addEventListener("click", () => {
+    navigateToSlide(activeIndex + 1);
+  });
+  toggleButton.addEventListener("click", () => {
+    setPaused(!isPaused);
+  });
+
+  indicators.forEach((indicator, index) => {
+    indicator.addEventListener("click", () => navigateToSlide(index));
+  });
+
+  document.addEventListener("visibilitychange", resetTimer);
+
+  if (typeof motionPreference.addEventListener === "function") {
+    motionPreference.addEventListener("change", (event) => {
+      if (event.matches) {
+        setPaused(true);
+      }
+    });
+  }
+
+  showSlide(activeIndex);
+  setPaused(isPaused);
 }
 
 function initializeCoverageExplorer() {
