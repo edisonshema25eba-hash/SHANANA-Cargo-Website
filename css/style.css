@@ -39,6 +39,10 @@ html {
   scroll-behavior: smooth;
 }
 
+main section[id] {
+  scroll-margin-top: 6rem;
+}
+
 body {
   margin: 0;
   color: var(--color-ink);
@@ -184,5 +188,11 @@ button:focus-visible {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 760px) {
+  main section[id] {
+    scroll-margin-top: 5.25rem;
   }
 }
