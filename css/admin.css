@@ -5,6 +5,10 @@
     #f3f5f6;
 }
 
+.admin-page [hidden] {
+  display: none !important;
+}
+
 .admin-header {
   display: flex;
   min-height: 5.25rem;
