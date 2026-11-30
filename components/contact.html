@@ -60,13 +60,13 @@
         <div class="quote-form__heading">
           <p class="eyebrow">Start a quote</p>
           <h3>Tell us about your cargo</h3>
-          <p>Share a few details and continue in WhatsApp to send your request.</p>
+          <p>Submit your cargo request to receive a tracking reference.</p>
         </div>
 
         <div class="quote-form__grid">
           <label class="quote-form__field">
             <span>Your name</span>
-            <input name="name" type="text" autocomplete="name" required>
+            <input name="name" type="text" autocomplete="name" maxlength="100" required>
           </label>
           <label class="quote-form__field">
             <span>Your phone number</span>
@@ -75,6 +75,7 @@
               type="tel"
               autocomplete="tel"
               placeholder="+250..."
+              maxlength="40"
               required
             >
           </label>
@@ -102,30 +103,78 @@
             </select>
           </label>
           <label class="quote-form__field">
-            <span>Origin</span>
-            <input name="origin" type="text" autocomplete="country-name" required>
+            <span>Origin country code (ISO 2-letter)</span>
+            <input
+              name="originCountryCode"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              minlength="2"
+              maxlength="2"
+              pattern="[A-Za-z]{2}"
+              placeholder="e.g. CN"
+              title="Enter the 2-letter ISO country code, such as CN."
+              required
+            >
           </label>
           <label class="quote-form__field">
-            <span>Destination</span>
-            <input name="destination" type="text" autocomplete="country-name" required>
+            <span>Destination country code (ISO 2-letter)</span>
+            <input
+              name="destinationCountryCode"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              minlength="2"
+              maxlength="2"
+              pattern="[A-Za-z]{2}"
+              placeholder="e.g. RW"
+              title="Enter the 2-letter ISO country code, such as RW."
+              required
+            >
+          </label>
+          <label class="quote-form__field">
+            <span>Origin location</span>
+            <input name="origin" type="text" autocomplete="country-name" maxlength="120" required>
+          </label>
+          <label class="quote-form__field">
+            <span>Destination location</span>
+            <input name="destination" type="text" autocomplete="country-name" maxlength="120" required>
           </label>
           <label class="quote-form__field quote-form__field--full">
             <span>Cargo details</span>
             <textarea
               name="cargo"
               rows="3"
+              maxlength="2000"
               placeholder="What are you shipping? Include an approximate size or weight if known."
               required
             ></textarea>
           </label>
         </div>
 
-        <button class="button quote-form__submit" type="submit">
-          Continue in WhatsApp <span aria-hidden="true">&rarr;</span>
+        <label class="quote-form__consent">
+          <input name="consent" type="checkbox" required>
+          <span>
+            I agree that ORENTA may store and use these details to handle my
+            shipment request.
+          </span>
+        </label>
+        <button class="button quote-form__submit" type="submit" data-quote-submit>
+          Submit request <span aria-hidden="true">&rarr;</span>
         </button>
+        <p class="quote-form__status" data-quote-status role="status" aria-live="polite" hidden></p>
+        <a
+          class="quote-form__whatsapp-link"
+          data-quote-whatsapp-link
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >Continue in WhatsApp <span aria-hidden="true">&rarr;</span></a>
         <p class="quote-form__privacy">
-          Your details stay in this form until you choose to open WhatsApp.
-          Review the message there and tap Send to submit your request.
+          We will use these details to handle your shipment request. After
+          submission, review and send the prefilled WhatsApp message to ORENTA.
         </p>
       </form>
     </div>

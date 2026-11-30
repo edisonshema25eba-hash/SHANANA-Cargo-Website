@@ -31,9 +31,66 @@
       </p>
       <div class="hero__actions">
         <a class="button" href="#services">Explore our services</a>
+        <a class="hero__text-link" href="#tracking">Track cargo <span aria-hidden="true">&rarr;</span></a>
         <a class="hero__text-link" href="#about">Get to know ORENTA <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
+
+    <aside class="tracking-card" id="tracking" aria-labelledby="tracking-title">
+      <div class="tracking-card__heading">
+        <p class="eyebrow tracking-card__eyebrow">
+          <span class="tracking-card__indicator" aria-hidden="true"></span>
+          Shipment updates
+        </p>
+        <h2 id="tracking-title">Track your cargo</h2>
+        <p>Enter your reference number to see the latest update shared by our team.</p>
+      </div>
+
+      <form class="tracking-form" data-tracking-form>
+        <label class="tracking-form__field" for="tracking-number">
+          <span>Tracking or reference number</span>
+          <input
+            id="tracking-number"
+            name="trackingNumber"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="21"
+            pattern="[A-Za-z]{4}-[A-Fa-f0-9]{16}"
+            placeholder="e.g. CNUG-0123456789ABCDEF"
+            title="Enter your 4-letter route code, a hyphen, and 16-character reference."
+            required
+          >
+        </label>
+        <button class="button tracking-form__submit" type="submit">
+          Track shipment <span aria-hidden="true">&rarr;</span>
+        </button>
+      </form>
+
+      <div
+        class="tracking-result"
+        data-tracking-result
+        role="status"
+        aria-live="polite"
+        aria-busy="false"
+        hidden
+      >
+        <p class="tracking-result__message" data-tracking-message></p>
+        <div class="tracking-result__details" data-tracking-details></div>
+        <a
+          class="tracking-result__contact"
+          data-tracking-contact
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >Ask ORENTA about this shipment <span aria-hidden="true">&rarr;</span></a>
+      </div>
+
+      <p class="tracking-card__note">
+        Updates are published by ORENTA and aren't live GPS tracking.
+      </p>
+    </aside>
   </div>
 
   <div class="container hero__controls-container">

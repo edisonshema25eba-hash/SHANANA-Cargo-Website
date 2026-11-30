@@ -1,0 +1,7 @@
+project_id = "orenta-cargo-tracking"
+
+[functions.create-shipment-request]
+verify_jwt = true
+
+[functions.track-shipment]
+verify_jwt = true

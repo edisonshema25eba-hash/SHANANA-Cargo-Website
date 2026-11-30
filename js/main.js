@@ -1,8 +1,13 @@
 import { initializeNavigation } from "./navigation.js";
+import {
+  hasSupabaseConfig,
+  invokeSupabaseFunction,
+} from "./supabase.js";
 
 export function initializeHomepage() {
   initializeNavigation();
   initializeHeroSlideshow();
+  initializeCargoTracking();
   initializeQuoteRequest();
   initializeCoverageExplorer();
   initializePartnerCardAnimations();
@@ -14,6 +19,202 @@ export function initializeHomepage() {
   }
 
   year.textContent = String(new Date().getFullYear());
+}
+
+function initializeCargoTracking() {
+  const form = document.querySelector("[data-tracking-form]");
+
+  if (!form) {
+    return;
+  }
+
+  const result = document.querySelector("[data-tracking-result]");
+  const messageElement = result?.querySelector("[data-tracking-message]");
+  const detailsElement = result?.querySelector("[data-tracking-details]");
+  const contactLink = result?.querySelector("[data-tracking-contact]");
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  if (
+    !result ||
+    !messageElement ||
+    !detailsElement ||
+    !contactLink ||
+    !submitButton
+  ) {
+    throw new Error("The cargo tracking form is missing required result elements.");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+    const trackingNumber = String(formData.get("trackingNumber") || "").trim();
+
+    if (!trackingNumber) {
+      result.hidden = false;
+      result.dataset.state = "error";
+      result.setAttribute("aria-busy", "false");
+      messageElement.textContent = "Enter your tracking or reference number.";
+      detailsElement.replaceChildren();
+      contactLink.hidden = true;
+      return;
+    }
+
+    const whatsappMessage = [
+      "Hello ORENTA, I would like an update on my cargo.",
+      "",
+      `Tracking/reference number: ${trackingNumber}`,
+    ].join("\n");
+
+    contactLink.href =
+      `https://wa.me/250787051227?text=${encodeURIComponent(whatsappMessage)}`;
+    contactLink.hidden = false;
+    result.hidden = false;
+    result.setAttribute("aria-busy", "true");
+    messageElement.textContent = "Checking shipment status…";
+    detailsElement.replaceChildren();
+    submitButton.disabled = true;
+
+    if (!hasSupabaseConfig()) {
+      result.dataset.state = "unavailable";
+      result.setAttribute("aria-busy", "false");
+      messageElement.textContent =
+        "Online tracking isn't connected yet. Contact ORENTA to check your shipment.";
+      submitButton.disabled = false;
+      return;
+    }
+
+    try {
+      const shipment = await invokeSupabaseFunction("track-shipment", {
+        trackingCode: trackingNumber.toUpperCase(),
+      });
+
+      renderTrackingShipment(shipment, messageElement, detailsElement);
+      result.dataset.state = "found";
+    } catch (error) {
+      if (error.status === 404) {
+        messageElement.textContent =
+          "We couldn't find that reference. Check the number or ask ORENTA for help.";
+        result.dataset.state = "not-found";
+      } else {
+        console.error("Could not retrieve cargo tracking data:", error);
+        messageElement.textContent =
+          "Tracking is temporarily unavailable. Please try again or contact ORENTA.";
+        detailsElement.replaceChildren();
+        result.dataset.state = "error";
+      }
+    } finally {
+      result.setAttribute("aria-busy", "false");
+      submitButton.disabled = false;
+    }
+  });
+}
+
+function renderTrackingShipment(shipment, messageElement, detailsElement) {
+  if (
+    typeof shipment.status !== "string" ||
+    typeof shipment.origin !== "string" ||
+    typeof shipment.destination !== "string" ||
+    typeof shipment.updatedAt !== "string" ||
+    !Array.isArray(shipment.events)
+  ) {
+    throw new Error("A shipment record is missing required tracking details.");
+  }
+
+  messageElement.textContent = `Shipment ${shipment.trackingNumber} found.`;
+  detailsElement.replaceChildren();
+
+  const status = document.createElement("h3");
+  status.className = "tracking-result__status";
+  status.textContent = shipment.status;
+
+  const updatedAt = document.createElement("p");
+  updatedAt.className = "tracking-result__updated";
+  updatedAt.textContent = `Last updated ${formatTrackingDate(shipment.updatedAt, true)}`;
+
+  detailsElement.append(status, updatedAt);
+
+  const route = document.createElement("dl");
+  route.className = "tracking-result__route";
+  appendTrackingDetail(route, "From", shipment.origin);
+  appendTrackingDetail(route, "To", shipment.destination);
+
+  if (typeof shipment.estimatedDelivery === "string" && shipment.estimatedDelivery) {
+    appendTrackingDetail(
+      route,
+      "Estimated delivery",
+      formatTrackingDate(shipment.estimatedDelivery, false),
+    );
+  }
+
+  detailsElement.append(route);
+
+  if (shipment.events.length > 0) {
+    const timelineHeading = document.createElement("h4");
+    timelineHeading.className = "tracking-result__timeline-heading";
+    timelineHeading.textContent = "Shipment journey";
+
+    const timeline = document.createElement("ol");
+    timeline.className = "tracking-timeline";
+
+    for (const event of shipment.events) {
+      if (
+        !event ||
+        typeof event.status !== "string" ||
+        typeof event.location !== "string" ||
+        typeof event.updatedAt !== "string"
+      ) {
+        throw new Error("A shipment event is missing required tracking details.");
+      }
+
+      const item = document.createElement("li");
+      item.className = "tracking-timeline__event";
+
+      const eventStatus = document.createElement("strong");
+      eventStatus.textContent = event.status;
+
+      const eventMeta = document.createElement("span");
+      eventMeta.textContent =
+        `${event.location} · ${formatTrackingDate(event.updatedAt, true)}`;
+
+      item.append(eventStatus, eventMeta);
+
+      if (typeof event.description === "string" && event.description) {
+        const description = document.createElement("p");
+        description.textContent = event.description;
+        item.append(description);
+      }
+
+      timeline.append(item);
+    }
+
+    detailsElement.append(timelineHeading, timeline);
+  }
+}
+
+function appendTrackingDetail(list, label, value) {
+  const item = document.createElement("div");
+  const term = document.createElement("dt");
+  const description = document.createElement("dd");
+
+  term.textContent = label;
+  description.textContent = value;
+  item.append(term, description);
+  list.append(item);
+}
+
+function formatTrackingDate(value, includeTime) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`Invalid tracking date: ${value}`);
+  }
+
+  const options = includeTime
+    ? { dateStyle: "medium", timeStyle: "short" }
+    : { dateStyle: "medium" };
+
+  return new Intl.DateTimeFormat(undefined, options).format(date);
 }
 
 function initializeHeroSlideshow() {
@@ -122,30 +323,102 @@ function initializeQuoteRequest() {
     return;
   }
 
-  form.addEventListener("submit", (event) => {
+  const status = form.querySelector("[data-quote-status]");
+  const whatsappLink = form.querySelector("[data-quote-whatsapp-link]");
+  const submitButton = form.querySelector("[data-quote-submit]");
+
+  if (!status || !whatsappLink || !submitButton) {
+    throw new Error("The quote form is missing its request status elements.");
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const formData = new FormData(form);
-    const message = [
-      "Hello ORENTA, I would like to request a shipment quote.",
-      "",
-      `Name: ${formData.get("name")}`,
-      `Phone: ${formData.get("customerPhone")}`,
-      `Service: ${formData.get("service")}`,
-      `Origin: ${formData.get("origin")}`,
-      `Destination: ${formData.get("destination")}`,
-      `Cargo details: ${formData.get("cargo")}`,
-    ];
-    const timing = formData.get("timing");
+    const request = {
+      name: String(formData.get("name") || "").trim(),
+      phone: String(formData.get("customerPhone") || "").trim(),
+      service: String(formData.get("service") || "").trim(),
+      timing: String(formData.get("timing") || "").trim(),
+      originCountryCode: String(formData.get("originCountryCode") || "")
+        .trim()
+        .toUpperCase(),
+      destinationCountryCode: String(
+        formData.get("destinationCountryCode") || "",
+      )
+        .trim()
+        .toUpperCase(),
+      origin: String(formData.get("origin") || "").trim(),
+      destination: String(formData.get("destination") || "").trim(),
+      cargo: String(formData.get("cargo") || "").trim(),
+      consent: formData.get("consent") === "on",
+    };
 
-    if (timing) {
-      message.push(`Timing: ${timing}`);
+    status.hidden = false;
+    status.setAttribute("aria-busy", "true");
+    whatsappLink.hidden = true;
+    submitButton.disabled = true;
+
+    if (!hasSupabaseConfig()) {
+      status.textContent =
+        "Secure request storage isn't connected yet, so no tracking code was created. You can still contact ORENTA on WhatsApp.";
+      whatsappLink.href = buildQuoteWhatsAppUrl(request);
+      whatsappLink.hidden = false;
+      status.setAttribute("aria-busy", "false");
+      submitButton.disabled = false;
+      return;
     }
 
-    window.location.assign(
-      `https://wa.me/250787051227?text=${encodeURIComponent(message.join("\n"))}`,
-    );
+    status.textContent = "Saving your request securely…";
+
+    try {
+      const result = await invokeSupabaseFunction(
+        "create-shipment-request",
+        request,
+      );
+
+      if (typeof result.trackingCode !== "string") {
+        throw new Error("The request service did not return a tracking code.");
+      }
+
+      status.textContent =
+        `Request saved. Your tracking reference is ${result.trackingCode}.`;
+      whatsappLink.href = buildQuoteWhatsAppUrl(request, result.trackingCode);
+      whatsappLink.hidden = false;
+    } catch (error) {
+      console.error("Could not save the cargo request:", error);
+      status.textContent =
+        "We couldn't save your request or create a tracking code. Please try again, or contact ORENTA directly.";
+      whatsappLink.href = buildQuoteWhatsAppUrl(request);
+      whatsappLink.hidden = false;
+    } finally {
+      status.setAttribute("aria-busy", "false");
+      submitButton.disabled = false;
+    }
   });
+}
+
+function buildQuoteWhatsAppUrl(request, trackingCode) {
+  const message = [
+    "Hello ORENTA, I would like to request a shipment quote.",
+    "",
+    `Name: ${request.name}`,
+    `Phone: ${request.phone}`,
+    `Service: ${request.service}`,
+    `Origin: ${request.origin} (${request.originCountryCode})`,
+    `Destination: ${request.destination} (${request.destinationCountryCode})`,
+    `Cargo details: ${request.cargo}`,
+  ];
+
+  if (trackingCode) {
+    message.splice(1, 0, `Tracking reference: ${trackingCode}`);
+  }
+
+  if (request.timing) {
+    message.push(`Timing: ${request.timing}`);
+  }
+
+  return `https://wa.me/250787051227?text=${encodeURIComponent(message.join("\n"))}`;
 }
 
 function initializeCoverageExplorer() {

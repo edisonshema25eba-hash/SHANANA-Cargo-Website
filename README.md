@@ -41,9 +41,77 @@ locations or specific origin-to-destination pairings are assumed.
 
 ## Contact and quote requests
 
-The quote form prepares a shipment enquiry and opens WhatsApp for ORENTA.
-Visitors review the prefilled message and send it from WhatsApp. The static
-website does not store submissions or send them automatically.
+The cargo tracking card looks up shipment records through a Supabase Edge
+Function. Customer and cargo details stay in a private database table; the
+lookup function returns only the tracking status, route, dates and event
+timeline. This is status tracking, not live GPS tracking. ORENTA staff update
+shipment milestones in the Supabase dashboard.
+
+When a customer submits the quote form, the server creates a reference in the
+format `ORIGDEST-RANDOM`, where `ORIG` and `DEST` are the two-letter ISO country
+codes and `RANDOM` is a cryptographically generated suffix. For example,
+China-to-Uganda would begin `CNUG-`. The site then shows the reference and
+offers a prefilled WhatsApp message for the customer to review and send.
+
+The quote form requires customer consent before sending request details to the
+private database. If the backend has not been configured or is unavailable,
+the site does not claim to save the request or issue a tracking code; it offers
+the WhatsApp contact flow instead.
+
+## Set up secure cargo tracking
+
+The website is static, so it cannot safely store shipment data or generate
+private tracking codes by itself. A Supabase project provides the private
+database and server-side Edge Functions. Create the project in an ORENTA-owned
+Supabase account; never share its service-role key in chat or commit it to Git.
+
+1. Install the Supabase CLI, create a project, then link this repository:
+
+   ```powershell
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   ```
+
+2. Push the database migration and deploy the two server functions:
+
+   ```powershell
+   supabase db push
+   supabase functions deploy create-shipment-request
+   supabase functions deploy track-shipment
+   ```
+
+3. Configure the allowed website origins for the functions. Include the
+   production origin and the local origin used during development:
+
+   ```powershell
+   supabase secrets set "ALLOWED_ORIGINS=https://edisonshema25eba-hash.github.io,http://localhost:5500,http://127.0.0.1:5500"
+   ```
+
+4. In `js/supabase.js`, set `SUPABASE_URL` to the project URL and
+   `SUPABASE_ANON_KEY` to the project's legacy public anon JWT key. These
+   browser values are not service secrets; database row-level security denies
+   direct table access. The service-role key must remain server-side in
+   Supabase and must never be copied into this repository.
+
+5. Add shipment milestones in the Supabase Table Editor. Update the status,
+   optional estimated delivery date, and `events` array (oldest event first).
+   The database automatically refreshes `updated_at`. Keep customer details
+   out of events because those events are returned to tracking-code holders.
+
+The Edge Functions validate submitted values, generate unique references with
+secure random bytes, and access the shipment table with the server-only
+service-role key. Row-level security is enabled with no public table policies.
+Do not treat the route prefix as secret; the random suffix is what makes a
+reference difficult to guess.
+
+The tracking form can be previewed before the backend is configured, but it
+will clearly report that online tracking is unavailable. The quote form keeps
+the WhatsApp fallback; it does not claim that a request was stored or assign a
+tracking code until the backend returns successfully.
+
+Public submissions are still open to automated spam. Before advertising the
+form widely, add a challenge such as Cloudflare Turnstile or server-side
+rate-limiting to the request function.
 
 Published contact details:
 
@@ -83,6 +151,11 @@ Pages** workflow to finish before sharing the updated preview.
 
 - `index.html` contains the document shell and the ordered component containers.
 - `components/` contains the independent HTML sections.
+- `supabase/migrations/` defines the private shipment database table.
+- `supabase/functions/` contains server-side request creation and tracking
+  lookup functions.
+- `js/supabase.js` contains the public project URL/key configuration and
+  invokes the Edge Functions; never put the service-role key here.
 - `components/partner.html` lists confirmed freight locations, flags and
   worldwide air-freight availability.
 - `components/contact.html` provides contact details and a WhatsApp quote
@@ -92,7 +165,7 @@ Pages** workflow to finish before sharing the updated preview.
   `css/contact.css`.
 - `js/components.js` fetches the component HTML and starts the page after all
   components load.
-- `js/main.js` initializes page behavior, the WhatsApp quote form and the
+- `js/main.js` initializes page behavior, the shipment request form and the
   interactive sea/air route preview. Sea route selections are illustrative;
   confirm exact origin and destination pairings with ORENTA.
 - `js/navigation.js` handles the responsive navigation menu.
