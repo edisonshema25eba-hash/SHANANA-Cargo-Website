@@ -3,6 +3,7 @@ import { initializeNavigation } from "./navigation.js";
 export function initializeHomepage() {
   initializeNavigation();
   initializeCoverageExplorer();
+  initializePartnerCardAnimations();
 
   const year = document.querySelector("[data-current-year]");
 
@@ -162,4 +163,38 @@ function initializeCoverageExplorer() {
   }
 
   updateRoute();
+}
+
+function initializePartnerCardAnimations() {
+  const cards = document.querySelectorAll("[data-partner-card]");
+
+  if (cards.length === 0) {
+    return;
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    for (const card of cards) {
+      card.classList.add("is-visible");
+    }
+
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, currentObserver) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.15 },
+  );
+
+  for (const card of cards) {
+    observer.observe(card);
+  }
 }
