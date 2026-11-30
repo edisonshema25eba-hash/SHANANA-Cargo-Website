@@ -28,15 +28,14 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Prepare website files
+        run: |
+          mkdir _site
+          cp -R Assets components css js index.html _site/
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            index.html
-            Assets/
-            components/
-            css/
-            js/
+          path: _site
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
