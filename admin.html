@@ -56,10 +56,48 @@
           </label>
           <button class="button" type="submit" data-login-submit>Sign in</button>
           <p class="admin-message" data-login-message role="status" hidden></p>
+          <button class="admin-link-button" type="button" data-request-password-reset>
+            Forgot your password?
+          </button>
         </form>
         <p class="admin-login__help">
-          Need access? Ask your administrator to set up your staff account.
+          Staff access is limited to accounts authorized by your administrator.
         </p>
+      </section>
+
+      <section class="admin-login" data-recovery-panel hidden aria-labelledby="recovery-title">
+        <p class="eyebrow">Staff access</p>
+        <h1 id="recovery-title">Choose a new password</h1>
+        <p class="admin-intro">
+          Enter a new password for your authorized ORENTA account.
+        </p>
+        <form class="admin-login__form" data-recovery-form>
+          <label class="admin-field">
+            <span>New password</span>
+            <input
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              required
+              data-new-password
+            >
+          </label>
+          <label class="admin-field">
+            <span>Confirm new password</span>
+            <input
+              type="password"
+              name="confirmPassword"
+              autocomplete="new-password"
+              required
+              data-confirm-password
+            >
+          </label>
+          <button class="button" type="submit" data-recovery-submit>Save new password</button>
+          <p class="admin-message" data-recovery-message role="status" hidden></p>
+        </form>
+        <button class="admin-link-button" type="button" data-back-to-login>
+          Back to sign in
+        </button>
       </section>
 
       <section class="admin-dashboard" data-dashboard-panel hidden aria-labelledby="dashboard-title">

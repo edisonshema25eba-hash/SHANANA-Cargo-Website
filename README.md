@@ -98,10 +98,18 @@ Supabase account; never share its service-role key in chat or commit it to Git.
 5. Configure staff access in Supabase:
 
    - In **Authentication → Users**, create an account for each staff member.
-     Verify the email address, use a strong password, and share the password
-     with the staff member securely.
+     Verify the email address and add its address to the staff allowlist below.
    - Disable public sign-ups in **Authentication → Settings** so staff accounts
      can only be created by an administrator.
+   - In **Authentication → URL Configuration**, set the production site URL and
+     allow the full staff dashboard URL as a redirect URL:
+     `https://edisonshema25eba-hash.github.io/SHANANA-Cargo-Website/admin.html`.
+     Add the local dashboard URL too if you test password recovery locally.
+   - To deliver password reset messages reliably, configure a sender and
+     credentials under **Authentication → SMTP Settings**. The built-in email
+     service is rate-limited and may not deliver to arbitrary addresses. Check
+     the Supabase Auth logs and the recipient's spam folder if a reset message
+     does not arrive.
    - Set the comma-separated email allowlist as an Edge Function secret:
 
      ```powershell
@@ -110,6 +118,10 @@ Supabase account; never share its service-role key in chat or commit it to Git.
 
      Only verified accounts on this list can access shipment records. Never
      put this allowlist or a password in frontend code.
+   - Staff can use **Forgot your password?** on the staff sign-in page to
+     request a reset email. If email delivery is not configured, an
+     administrator can set a new password for the staff account in
+     **Authentication → Users**.
 
 6. Publish the site from the `edison-work` branch. Staff can open
    `https://edisonshema25eba-hash.github.io/SHANANA-Cargo-Website/admin.html`,

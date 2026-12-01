@@ -163,6 +163,31 @@
   font-size: 0.83rem;
 }
 
+.admin-link-button {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-dark);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.admin-link-button:hover {
+  color: var(--color-ink);
+}
+
+.admin-link-button:focus-visible {
+  border-radius: 0.15rem;
+  outline: 3px solid rgb(217 119 54 / 30%);
+  outline-offset: 3px;
+}
+
 .admin-message {
   margin: 0;
   color: #a13023;

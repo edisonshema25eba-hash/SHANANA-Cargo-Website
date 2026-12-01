@@ -17,6 +17,14 @@ const elements = {
   loginForm: document.querySelector("[data-login-form]"),
   loginSubmit: document.querySelector("[data-login-submit]"),
   loginMessage: document.querySelector("[data-login-message]"),
+  requestPasswordReset: document.querySelector("[data-request-password-reset]"),
+  recoveryPanel: document.querySelector("[data-recovery-panel]"),
+  recoveryForm: document.querySelector("[data-recovery-form]"),
+  newPassword: document.querySelector("[data-new-password]"),
+  confirmPassword: document.querySelector("[data-confirm-password]"),
+  recoverySubmit: document.querySelector("[data-recovery-submit]"),
+  recoveryMessage: document.querySelector("[data-recovery-message]"),
+  backToLogin: document.querySelector("[data-back-to-login]"),
   dashboardPanel: document.querySelector("[data-dashboard-panel]"),
   sessionControls: document.querySelector("[data-session-controls]"),
   signOut: document.querySelector("[data-sign-out]"),
@@ -47,14 +55,30 @@ let session = readSavedSession();
 let shipments = [];
 let hasMoreShipments = false;
 let selectedTrackingCode = "";
+let recoveryAccessToken = "";
+let hasPasswordRecoveryLink = false;
 
 elements.loginForm.addEventListener("submit", handleSignIn);
+elements.requestPasswordReset.addEventListener("click", handlePasswordResetRequest);
+elements.recoveryForm.addEventListener("submit", handlePasswordUpdate);
+elements.backToLogin.addEventListener("click", () => {
+  clearSession();
+  window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  showLogin();
+});
 elements.signOut.addEventListener("click", handleSignOut);
 elements.search.addEventListener("input", renderShipmentList);
 elements.loadMore.addEventListener("click", handleLoadMore);
 elements.updateForm.addEventListener("submit", handleShipmentUpdate);
 
-if (session) {
+hasPasswordRecoveryLink =
+  new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
+recoveryAccessToken = readRecoveryToken();
+
+if (hasPasswordRecoveryLink) {
+  clearSession();
+  showRecovery();
+} else if (session) {
   showDashboard();
   loadShipmentPage(0, false).catch(handleDashboardError);
 } else {
@@ -84,6 +108,73 @@ async function handleSignIn(event) {
     showLogin(error.message);
   } finally {
     elements.loginSubmit.disabled = false;
+  }
+}
+
+async function handlePasswordResetRequest() {
+  const emailInput = elements.loginForm.elements.namedItem("email");
+  const email = String(emailInput.value || "").trim();
+
+  if (!email || !emailInput.checkValidity()) {
+    emailInput.reportValidity();
+    return;
+  }
+
+  elements.requestPasswordReset.disabled = true;
+  setMessage(elements.loginMessage, "Requesting a password reset…");
+
+  try {
+    const redirectTo = new URL("admin.html", window.location.href).toString();
+    await requestPasswordReset(email, redirectTo);
+    setMessage(
+      elements.loginMessage,
+      "If an account exists for that email, a reset link has been requested. Check your inbox and spam folder. If it does not arrive, ask your administrator to reset your password and check the email delivery settings.",
+    );
+  } catch (error) {
+    console.error("Could not request a staff password reset:", error);
+    setMessage(elements.loginMessage, error.message);
+  } finally {
+    elements.requestPasswordReset.disabled = false;
+  }
+}
+
+async function handlePasswordUpdate(event) {
+  event.preventDefault();
+
+  if (!recoveryAccessToken) {
+    setMessage(
+      elements.recoveryMessage,
+      "This reset link is invalid or expired. Request a new password reset email.",
+    );
+    elements.recoverySubmit.disabled = true;
+    return;
+  }
+
+  const password = elements.newPassword.value;
+  const confirmation = elements.confirmPassword.value;
+
+  if (password !== confirmation) {
+    setMessage(elements.recoveryMessage, "The passwords do not match.");
+    elements.confirmPassword.focus();
+    return;
+  }
+
+  elements.recoverySubmit.disabled = true;
+  setMessage(elements.recoveryMessage, "Updating your password…");
+
+  try {
+    await updatePassword(recoveryAccessToken, password);
+    recoveryAccessToken = "";
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    elements.recoveryForm.reset();
+    elements.recoverySubmit.hidden = true;
+    elements.backToLogin.hidden = false;
+    setMessage(elements.recoveryMessage, "Password updated. You can now sign in with your new password.");
+  } catch (error) {
+    console.error("Could not update the staff password:", error);
+    setMessage(elements.recoveryMessage, error.message);
+  } finally {
+    elements.recoverySubmit.disabled = false;
   }
 }
 
@@ -306,6 +397,63 @@ async function requestAuth(path, payload) {
   return body;
 }
 
+async function requestPasswordReset(email, redirectTo) {
+  let response;
+
+  try {
+    response = await fetch(`${projectUrl()}/auth/v1/recover`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, redirect_to: redirectTo }),
+    });
+  } catch (error) {
+    throw new Error("Could not reach password recovery. Check your connection and try again.", {
+      cause: error,
+    });
+  }
+
+  if (!response.ok) {
+    console.error("Password reset request failed.", response.status);
+    throw new Error(
+      response.status === 429
+        ? "Too many reset requests. Wait a little and try again."
+        : "Could not request a reset email. Please try again or ask your administrator to reset your password.",
+    );
+  }
+}
+
+async function updatePassword(accessToken, password) {
+  let response;
+
+  try {
+    response = await fetch(`${projectUrl()}/auth/v1/user`, {
+      method: "PUT",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ password }),
+    });
+  } catch (error) {
+    throw new Error("Could not reach password recovery. Check your connection and try again.", {
+      cause: error,
+    });
+  }
+
+  if (!response.ok) {
+    console.error("Staff password update failed.", response.status);
+    throw new Error(
+      response.status === 401 || response.status === 403
+        ? "This reset link is invalid or expired. Request a new password reset email."
+        : "Could not update your password. Check the password requirements and try again.",
+    );
+  }
+}
+
 async function readJsonResponse(response) {
   try {
     return await response.json();
@@ -370,16 +518,51 @@ function projectUrl() {
   return SUPABASE_URL.replace(/\/+$/, "");
 }
 
+function readRecoveryToken() {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+
+  if (hash.get("type") !== "recovery") {
+    return "";
+  }
+
+  const accessToken = hash.get("access_token") || "";
+  window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  return accessToken;
+}
+
 function showLogin(message = "") {
   elements.loginPanel.hidden = false;
+  elements.recoveryPanel.hidden = true;
   elements.dashboardPanel.hidden = true;
   elements.sessionControls.hidden = true;
   elements.loginForm.reset();
+  elements.requestPasswordReset.disabled = false;
+  recoveryAccessToken = "";
+  hasPasswordRecoveryLink = false;
   setMessage(elements.loginMessage, message);
+}
+
+function showRecovery() {
+  elements.loginPanel.hidden = true;
+  elements.recoveryPanel.hidden = false;
+  elements.dashboardPanel.hidden = true;
+  elements.sessionControls.hidden = true;
+  elements.recoveryForm.reset();
+  elements.recoverySubmit.hidden = false;
+  elements.recoverySubmit.disabled = false;
+  elements.backToLogin.hidden = false;
+  setMessage(
+    elements.recoveryMessage,
+    recoveryAccessToken
+      ? ""
+      : "This reset link is invalid or expired. Request a new password reset email.",
+  );
+  elements.recoverySubmit.disabled = !recoveryAccessToken;
 }
 
 function showDashboard() {
   elements.loginPanel.hidden = true;
+  elements.recoveryPanel.hidden = true;
   elements.dashboardPanel.hidden = false;
   elements.sessionControls.hidden = false;
   setMessage(elements.loginMessage, "");
