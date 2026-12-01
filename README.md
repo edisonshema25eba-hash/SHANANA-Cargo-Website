@@ -161,7 +161,8 @@ Published contact details:
 - Phone and WhatsApp links connect to ORENTA's contact number; only icons are
   displayed on the site.
 - Email: `orenta09@gmail.com`
-- Location: Kigali, Rwanda
+- Office: Sukisa Business Center, 6th Floor, near Makuza Plaza, KN 2 St,
+  Kigali, Rwanda
 - Delivery availability: 24/7
 - Office visits: working days during office hours
 
