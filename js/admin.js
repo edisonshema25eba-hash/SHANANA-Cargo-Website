@@ -59,6 +59,9 @@ let recoveryAccessToken = "";
 let hasPasswordRecoveryLink = false;
 
 elements.loginForm.addEventListener("submit", handleSignIn);
+document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+  toggle.addEventListener("click", () => togglePasswordVisibility(toggle));
+});
 elements.requestPasswordReset.addEventListener("click", handlePasswordResetRequest);
 elements.recoveryForm.addEventListener("submit", handlePasswordUpdate);
 elements.backToLogin.addEventListener("click", () => {
@@ -109,6 +112,22 @@ async function handleSignIn(event) {
   } finally {
     elements.loginSubmit.disabled = false;
   }
+}
+
+function togglePasswordVisibility(toggle) {
+  const inputId = toggle.getAttribute("aria-controls");
+  const input = inputId ? document.getElementById(inputId) : null;
+
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error("A password visibility control is missing its input.");
+  }
+
+  const isVisible = input.type === "text";
+  input.type = isVisible ? "password" : "text";
+  toggle.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+  toggle.setAttribute("aria-pressed", String(!isVisible));
+  toggle.querySelector("[data-password-show-icon]").hidden = !isVisible;
+  toggle.querySelector("[data-password-hide-icon]").hidden = isVisible;
 }
 
 async function handlePasswordResetRequest() {
