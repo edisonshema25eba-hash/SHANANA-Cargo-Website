@@ -6,32 +6,12 @@ body > [data-component="components/navbar.html"] {
 
 .site-header {
   position: relative;
-  --header-background: rgb(255 255 255 / 94%);
+  --header-background: var(--color-paper);
   --header-foreground: var(--color-ink);
   --header-hover: var(--color-accent-dark);
   background: var(--header-background);
   color: var(--header-foreground);
   box-shadow: 0 0.45rem 1.2rem rgb(23 43 58 / 8%);
-  backdrop-filter: blur(12px);
-  transition:
-    background-color 220ms ease,
-    color 220ms ease;
-}
-
-.site-header[data-section-theme="dark"] {
-  --header-background: rgb(16 31 42 / 92%);
-  --header-foreground: var(--color-paper);
-  --header-hover: #f4ba80;
-}
-
-.site-header[data-section-theme="surface"] {
-  --header-background: rgb(243 245 246 / 95%);
-}
-
-.site-header[data-section-theme="accent"] {
-  --header-background: rgb(185 88 32 / 94%);
-  --header-foreground: var(--color-paper);
-  --header-hover: #ffd2aa;
 }
 
 .site-header__inner {
@@ -52,12 +32,6 @@ body > [data-component="components/navbar.html"] {
 .brand__logo {
   width: 9rem;
   height: auto;
-  transition: filter 220ms ease;
-}
-
-.site-header[data-section-theme="dark"] .brand__logo,
-.site-header[data-section-theme="accent"] .brand__logo {
-  filter: brightness(0) invert(1);
 }
 
 .site-nav {
@@ -91,11 +65,6 @@ body > [data-component="components/navbar.html"] {
   background: var(--header-background);
   color: var(--header-foreground);
   cursor: pointer;
-}
-
-.site-header[data-section-theme="dark"] .menu-toggle,
-.site-header[data-section-theme="accent"] .menu-toggle {
-  border-color: rgb(255 255 255 / 34%);
 }
 
 .menu-toggle span {
@@ -140,11 +109,6 @@ body > [data-component="components/navbar.html"] {
     border-top: 1px solid rgb(23 43 58 / 14%);
     background: var(--header-background);
     box-shadow: 0 1rem 1.5rem rgb(23 43 58 / 10%);
-  }
-
-  .site-header[data-section-theme="dark"] .site-nav,
-  .site-header[data-section-theme="accent"] .site-nav {
-    border-color: rgb(255 255 255 / 20%);
   }
 
   .site-nav.is-open {
