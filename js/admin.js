@@ -418,15 +418,17 @@ async function requestAuth(path, payload) {
 
 async function requestPasswordReset(email, redirectTo) {
   let response;
+  const recoveryUrl = new URL(`${projectUrl()}/auth/v1/recover`);
+  recoveryUrl.searchParams.set("redirect_to", redirectTo);
 
   try {
-    response = await fetch(`${projectUrl()}/auth/v1/recover`, {
+    response = await fetch(recoveryUrl, {
       method: "POST",
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ email, redirect_to: redirectTo }),
+      body: JSON.stringify({ email }),
     });
   } catch (error) {
     throw new Error("Could not reach password recovery. Check your connection and try again.", {
