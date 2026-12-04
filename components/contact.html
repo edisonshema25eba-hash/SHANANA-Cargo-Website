@@ -1,0 +1,236 @@
+<section class="contact-section section" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact-section__heading">
+      <p class="eyebrow contact-section__eyebrow">Talk to ORENTA</p>
+      <h2 id="contact-title">Let's plan your next shipment.</h2>
+      <p>
+        Tell us where your cargo is going. Our team can help you discuss the
+        right service and confirm route availability.
+      </p>
+    </div>
+
+    <div class="contact-section__layout">
+      <aside class="contact-section__details" aria-label="ORENTA contact details">
+        <p class="contact-section__label">Speak with our team</p>
+        <div class="contact-section__actions">
+          <a
+            class="contact-icon-link"
+            href="tel:+250787051227"
+            aria-label="Call ORENTA directly"
+            title="Direct call"
+          >
+            <svg aria-hidden="true" focusable="false"><use href="#icon-direct-call"></use></svg>
+          </a>
+          <a
+            class="contact-icon-link contact-icon-link--whatsapp"
+            href="https://wa.me/250787051227?text=Hello%20ORENTA%2C%20I%20would%20like%20to%20discuss%20a%20shipment."
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Message ORENTA on WhatsApp"
+            title="WhatsApp"
+          >
+            <svg aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
+          </a>
+          <a
+            class="contact-icon-link"
+            href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=orenta09%40gmail.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Email ORENTA in Gmail"
+            title="Email ORENTA in Gmail"
+          >
+            <svg aria-hidden="true" focusable="false"><use href="#icon-email"></use></svg>
+          </a>
+        </div>
+
+        <dl class="contact-section__info">
+          <div>
+            <dt>Location</dt>
+            <dd>Kigali, Rwanda</dd>
+          </div>
+          <div>
+            <dt>Availability</dt>
+            <dd>
+              Delivery service: 24/7<br>
+              Office visits: working days during office hours
+            </dd>
+          </div>
+        </dl>
+      </aside>
+
+      <form class="quote-form" data-quote-form>
+        <div class="quote-form__heading">
+          <p class="eyebrow">Start a quote</p>
+          <h3>Tell us about your cargo</h3>
+          <p>Submit your cargo request to receive a tracking reference.</p>
+        </div>
+
+        <div class="quote-form__grid">
+          <label class="quote-form__field">
+            <span>Your name</span>
+            <input name="name" type="text" autocomplete="name" maxlength="100" required>
+          </label>
+          <label class="quote-form__field">
+            <span>Your phone number</span>
+            <input
+              name="customerPhone"
+              type="tel"
+              autocomplete="tel"
+              placeholder="+250..."
+              maxlength="40"
+              required
+            >
+          </label>
+          <label class="quote-form__field">
+            <span>Service needed</span>
+            <select name="service" required>
+              <option value="">Choose a service</option>
+              <option>Sea freight</option>
+              <option>Air freight</option>
+              <option>Warehousing</option>
+              <option>Distribution</option>
+              <option>Freight forwarding</option>
+              <option>Last-mile delivery</option>
+              <option>Not sure yet</option>
+            </select>
+          </label>
+          <label class="quote-form__field">
+            <span>When do you need it?</span>
+            <select name="timing">
+              <option value="">Select a timeframe (optional)</option>
+              <option>As soon as possible</option>
+              <option>Within 1-2 weeks</option>
+              <option>More than 2 weeks from now</option>
+              <option>Just planning</option>
+            </select>
+          </label>
+          <div class="quote-form__field">
+            <label id="origin-country-label" for="origin-country-search">Origin country</label>
+            <div class="country-picker" data-country-picker>
+              <input
+                id="origin-country-search"
+                name="originCountryName"
+                type="search"
+                autocomplete="off"
+                placeholder="Search countries"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="origin-country-options"
+                aria-describedby="origin-country-help"
+                required
+                data-country-search
+              >
+              <input type="hidden" name="originCountryCode" data-country-code>
+              <div
+                class="country-picker__options"
+                id="origin-country-options"
+                role="listbox"
+                aria-labelledby="origin-country-label"
+                hidden
+                data-country-options
+              ></div>
+              <p class="country-picker__empty" role="status" hidden data-country-empty>
+                No matching countries. Try another search.
+              </p>
+            </div>
+            <small id="origin-country-help">
+              Type a country name or choose a common route.
+            </small>
+          </div>
+          <div class="quote-form__field">
+            <label id="destination-country-label" for="destination-country-search">
+              Destination country
+            </label>
+            <div class="country-picker" data-country-picker>
+              <input
+                id="destination-country-search"
+                name="destinationCountryName"
+                type="search"
+                autocomplete="off"
+                placeholder="Search countries"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="destination-country-options"
+                aria-describedby="destination-country-help"
+                required
+                data-country-search
+              >
+              <input type="hidden" name="destinationCountryCode" data-country-code>
+              <div
+                class="country-picker__options"
+                id="destination-country-options"
+                role="listbox"
+                aria-labelledby="destination-country-label"
+                hidden
+                data-country-options
+              ></div>
+              <p class="country-picker__empty" role="status" hidden data-country-empty>
+                No matching countries. Try another search.
+              </p>
+            </div>
+            <small id="destination-country-help">
+              Type a country name or choose a common route.
+            </small>
+          </div>
+          <label class="quote-form__field">
+            <span>Origin location</span>
+            <input
+              name="origin"
+              type="text"
+              autocomplete="address-level2"
+              maxlength="120"
+              placeholder="City, port, or town"
+              required
+            >
+          </label>
+          <label class="quote-form__field">
+            <span>Destination location</span>
+            <input
+              name="destination"
+              type="text"
+              autocomplete="address-level2"
+              maxlength="120"
+              placeholder="City, port, or town"
+              required
+            >
+          </label>
+          <label class="quote-form__field quote-form__field--full">
+            <span>Cargo details</span>
+            <textarea
+              name="cargo"
+              rows="3"
+              maxlength="2000"
+              placeholder="What are you shipping? Include an approximate size or weight if known."
+              required
+            ></textarea>
+          </label>
+        </div>
+
+        <label class="quote-form__consent">
+          <input name="consent" type="checkbox" required>
+          <span>
+            I agree that ORENTA may store and use these details to handle my
+            shipment request.
+          </span>
+        </label>
+        <button class="button quote-form__submit" type="submit" data-quote-submit>
+          Submit request <span aria-hidden="true">&rarr;</span>
+        </button>
+        <p class="quote-form__status" data-quote-status role="status" aria-live="polite" hidden></p>
+        <a
+          class="quote-form__whatsapp-link"
+          data-quote-whatsapp-link
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >Continue in WhatsApp <span aria-hidden="true">&rarr;</span></a>
+        <p class="quote-form__privacy">
+          We will use these details to handle your shipment request. After
+          submission, review and send the prefilled WhatsApp message to ORENTA.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>

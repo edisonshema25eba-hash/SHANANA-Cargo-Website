@@ -1,0 +1,261 @@
+<section class="coverage section" id="coverage" aria-labelledby="coverage-title">
+  <div class="container coverage__grid">
+    <div class="coverage__content">
+      <p class="eyebrow section-heading__eyebrow">Freight coverage</p>
+      <h2 class="section-heading__title" id="coverage-title">
+        See your route take shape.
+      </h2>
+      <p class="coverage__copy">
+        Choose a freight mode and locations to preview your journey. Our team
+        will confirm the exact route and availability for your shipment.
+      </p>
+      <ul class="coverage__benefits">
+        <li>
+          <span class="coverage__benefit-mark" aria-hidden="true">01</span>
+          <span><strong>Sea freight</strong> from China, India and Dubai</span>
+        </li>
+        <li>
+          <span class="coverage__benefit-mark" aria-hidden="true">02</span>
+          <span><strong>Air freight</strong> between locations worldwide</span>
+        </li>
+      </ul>
+      <a class="text-link" href="tel:+250787051227">
+        Talk through your shipment <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <div class="route-card" data-route-card data-mode="sea">
+      <div class="route-card__header">
+        <div>
+          <p class="eyebrow route-card__eyebrow">Plan with ORENTA</p>
+          <h3 class="route-card__title">Build your route</h3>
+        </div>
+        <div class="route-card__modes" role="group" aria-label="Freight mode">
+          <button
+            class="route-card__mode"
+            type="button"
+            aria-pressed="true"
+            aria-controls="sea-coverage-panel"
+            data-coverage-mode="sea"
+          >
+            Sea
+          </button>
+          <button
+            class="route-card__mode"
+            type="button"
+            aria-pressed="false"
+            aria-controls="air-coverage-panel"
+            data-coverage-mode="air"
+          >
+            Air
+          </button>
+        </div>
+      </div>
+
+      <div class="route-card__visual" data-route-visual data-mode="sea">
+        <div class="route-card__endpoint">
+          <span class="route-card__endpoint-label">From</span>
+          <span class="route-card__flag">
+            <img
+              src="Assets/flags/cn.svg"
+              alt=""
+              width="36"
+              height="24"
+              data-route-flag="origin"
+            >
+            <span data-route-globe="origin" aria-hidden="true" hidden>&#9673;</span>
+          </span>
+          <strong data-route-name="origin">China</strong>
+        </div>
+
+        <div class="route-card__trajectory" aria-hidden="true">
+          <svg viewBox="0 0 420 150" preserveAspectRatio="none">
+            <path
+              class="route-card__path-base"
+              d="M 12 112 C 120 12, 300 12, 408 112"
+            ></path>
+            <path
+              class="route-card__path-flow"
+              d="M 12 112 C 120 12, 300 12, 408 112"
+            ></path>
+            <circle class="route-card__path-node" cx="12" cy="112" r="7"></circle>
+            <circle class="route-card__path-node" cx="408" cy="112" r="7"></circle>
+            <circle class="route-card__courier" r="7">
+              <animateMotion
+                data-route-motion
+                begin="indefinite"
+                dur="4s"
+                repeatCount="indefinite"
+                path="M 12 112 C 120 12, 300 12, 408 112"
+              ></animateMotion>
+            </circle>
+          </svg>
+        </div>
+
+        <div class="route-card__endpoint route-card__endpoint--destination">
+          <span class="route-card__endpoint-label">To</span>
+          <span class="route-card__flag">
+            <img
+              src="Assets/flags/rw.svg"
+              alt=""
+              width="36"
+              height="24"
+              data-route-flag="destination"
+            >
+            <span data-route-globe="destination" aria-hidden="true" hidden>&#9673;</span>
+          </span>
+          <strong data-route-name="destination">Rwanda</strong>
+        </div>
+      </div>
+
+      <p class="route-card__summary" data-route-summary role="status" aria-live="polite">
+        Sea freight · China to Rwanda
+      </p>
+
+      <div
+        class="route-card__panel"
+        id="sea-coverage-panel"
+        data-coverage-panel="sea"
+        role="region"
+        aria-label="Choose a sea freight route"
+      >
+        <fieldset class="route-card__choice-group">
+          <legend>Choose an origin</legend>
+          <div class="route-card__choices">
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="origin"
+              data-location="China"
+              data-flag="cn"
+              aria-pressed="true"
+            >
+              <img src="Assets/flags/cn.svg" alt="" width="24" height="16"> China
+            </button>
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="origin"
+              data-location="India"
+              data-flag="in"
+              aria-pressed="false"
+            >
+              <img src="Assets/flags/in.svg" alt="" width="24" height="16"> India
+            </button>
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="origin"
+              data-location="Dubai"
+              data-flag="ae"
+              aria-pressed="false"
+            >
+              <img src="Assets/flags/ae.svg" alt="" width="24" height="16"> Dubai
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="route-card__choice-group">
+          <legend>Choose a destination</legend>
+          <div class="route-card__choices">
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="destination"
+              data-location="Rwanda"
+              data-flag="rw"
+              aria-pressed="true"
+            >
+              <img src="Assets/flags/rw.svg" alt="" width="24" height="16"> Rwanda
+            </button>
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="destination"
+              data-location="Bukavu"
+              data-flag="cd"
+              aria-pressed="false"
+            >
+              <img src="Assets/flags/cd.svg" alt="" width="24" height="16"> Bukavu
+            </button>
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="destination"
+              data-location="Goma"
+              data-flag="cd"
+              aria-pressed="false"
+            >
+              <img src="Assets/flags/cd.svg" alt="" width="24" height="16"> Goma
+            </button>
+            <button
+              class="route-card__choice"
+              type="button"
+              data-route-choice="destination"
+              data-location="Uganda"
+              data-flag="ug"
+              aria-pressed="false"
+            >
+              <img src="Assets/flags/ug.svg" alt="" width="24" height="16"> Uganda
+            </button>
+          </div>
+        </fieldset>
+        <p class="route-card__note">
+          Sea routes depend on the exact origin and destination. Ask us to
+          confirm availability.
+        </p>
+      </div>
+
+      <div
+        class="route-card__panel"
+        id="air-coverage-panel"
+        data-coverage-panel="air"
+        role="region"
+        aria-label="Enter an air freight route"
+        hidden
+      >
+        <div class="route-card__air-fields">
+          <label class="route-card__field">
+            Origin country
+            <input
+              type="text"
+              list="air-route-locations"
+              value="China"
+              maxlength="60"
+              autocomplete="off"
+              data-air-location="origin"
+            >
+          </label>
+          <label class="route-card__field">
+            Destination country
+            <input
+              type="text"
+              list="air-route-locations"
+              value="Rwanda"
+              maxlength="60"
+              autocomplete="off"
+              data-air-location="destination"
+            >
+          </label>
+          <datalist id="air-route-locations">
+            <option value="China"></option>
+            <option value="India"></option>
+            <option value="Dubai"></option>
+            <option value="Rwanda"></option>
+            <option value="Bukavu"></option>
+            <option value="Goma"></option>
+            <option value="Uganda"></option>
+          </datalist>
+        </div>
+        <p class="route-card__note">
+          Enter any origin and destination worldwide. Our team will confirm
+          your air freight route.
+        </p>
+      </div>
+
+      <a class="route-card__contact" href="tel:+250787051227">
+        Check route availability <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>

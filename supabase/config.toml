@@ -1,0 +1,13 @@
+project_id = "orenta-cargo-tracking"
+
+[functions.create-shipment-request]
+entrypoint = "./functions/create-shipment-request/index.js"
+verify_jwt = false
+
+[functions.track-shipment]
+entrypoint = "./functions/track-shipment/index.js"
+verify_jwt = false
+
+[functions.manage-shipments]
+entrypoint = "./functions/manage-shipments/index.js"
+verify_jwt = false
